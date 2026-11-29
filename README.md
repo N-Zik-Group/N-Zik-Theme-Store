@@ -101,6 +101,7 @@ If fork cleanup fails after publication, the theme remains published and the pul
 <p align="center">
 <a href="https://github.com/NEVARLeVrai"><img src="https://avatars.githubusercontent.com/u/63956787?v=4" width="54" height="54" alt="NEVARLeVrai" title="NEVARLeVrai" /></a>
 </p>
+<!-- project-contributors:end -->
 
 # 🎖️ Credits
 
