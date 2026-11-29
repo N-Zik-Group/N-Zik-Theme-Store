@@ -88,7 +88,6 @@
             "coverRoundnessDp",
             "topActionSlots",
             "transparentActionBar",
-            "actionButtonsSpacedEvenly",
             "noBlur",
             "coverFadingEdge",
             "carousel",
@@ -1450,12 +1449,14 @@
                             "enum": [
                               "follow",
                               "search",
+                              "locate",
                               "shuffle",
                               "smartShuffle",
                               "radio",
                               "playNext",
                               "enqueue",
                               "select",
+                              "favorites",
                               "addToPlaylist",
                               "download",
                               "deleteDownloads"
@@ -1469,12 +1470,14 @@
                             "enum": [
                               "follow",
                               "search",
+                              "locate",
                               "shuffle",
                               "smartShuffle",
                               "radio",
                               "playNext",
                               "enqueue",
                               "select",
+                              "favorites",
                               "addToPlaylist",
                               "download",
                               "deleteDownloads"
@@ -1498,11 +1501,13 @@
                             "enum": [
                               "follow",
                               "search",
+                              "locate",
                               "shuffle",
                               "smartShuffle",
                               "playNext",
                               "enqueue",
                               "select",
+                              "favorites",
                               "addToPlaylist",
                               "download",
                               "deleteDownloads"
@@ -1516,11 +1521,13 @@
                             "enum": [
                               "follow",
                               "search",
+                              "locate",
                               "shuffle",
                               "smartShuffle",
                               "playNext",
                               "enqueue",
                               "select",
+                              "favorites",
                               "addToPlaylist",
                               "download",
                               "deleteDownloads"
@@ -1593,7 +1600,10 @@
                               "radio",
                               "addToPlaylist",
                               "favorites",
-                              "select"
+                              "select",
+                              "changeTitle",
+                              "changeArtists",
+                              "changePlaylistBrowseId"
                             ]
                           }
                         },
@@ -1613,7 +1623,10 @@
                               "radio",
                               "addToPlaylist",
                               "favorites",
-                              "select"
+                              "select",
+                              "changeTitle",
+                              "changeArtists",
+                              "changePlaylistBrowseId"
                             ]
                           },
                           "additionalProperties": {

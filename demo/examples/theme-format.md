@@ -46,6 +46,8 @@ When converting a V1 appearance, remove the `video` property from `playerAndQueu
 
 The `playerAndQueue` category defines `topActionSlots` with exactly three IDs in screen order. Use `none` to leave a slot empty. The category's optional `bottomActionOrder` accepts the previous wire IDs and `audioVideo`. Its optional `actionButtons.audioVideo` switch defaults to off.
 
+V3 exports omit the retired `actionButtonsSpacedEvenly` field. Existing V3 documents may still contain it as a boolean. V1 and V2 retain their original field requirement.
+
 When converting a V1 or V2 appearance, put the old `actionBarOrder` in `bottomActionOrder`, then remove `showTopActionsBar` and `navigation.toolbars.custom.playerTop`. Convert their layout to the three slots and use all `none` when the old top bar was disabled. Preserve the old Audio/Video fallback in the bottom bar unless the theme explicitly hid it. An enabled bottom Menu remains in the bottom bar. Keep the original revision and its index entry.
 
 ## 🎧 Built-in N-Zik presets
@@ -59,7 +61,7 @@ Appearance field mappings are defined by the source settings. `coverSize` maps t
 
 ## Demo artwork
 
-The app downloads the media in [demo/v1](../v1/) on demand. The demo includes square album covers, wide creator banner variants, and silent audio. The indexes provide SHA-256 checksums. The app’s built-in N-Zik Default theme has bundled screenshots.
+The app downloads the media in [demo/v1](../v1/) on demand. The demo includes square album covers, wide creator banner variants, and silent audio. The indexes provide SHA-256 checksums. The app bundles the Stock theme and its preview metadata. It downloads the [Stock gallery images](../stock/) on demand, then uses its local image cache for offline viewing.
 
 ## Preview coverage
 

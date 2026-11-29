@@ -158,6 +158,23 @@ class CatalogValidationTest(unittest.TestCase):
         player["bottomActionOrder"].append("audioVideo")
         self.assertFalse(validator.is_valid(appearance))
 
+    def test_v3_supports_the_current_artist_and_online_playlist_toolbar_actions(self):
+        surfaces = {
+            "artistOverview": ["locate", "favorites"],
+            "artistLibrary": ["locate", "favorites"],
+            "onlinePlaylist": ["changeTitle", "changeArtists", "changePlaylistBrowseId"],
+        }
+        custom = {
+            surface: {"order": actions, "visibility": {action: False for action in actions}}
+            for surface, actions in surfaces.items()
+        }
+        document = {"schemaVersion": 3, "categories": {"navigation": {
+            "position": "bottom-floating", "labels": "icon-only", "toolbars": {"custom": custom},
+        }}}
+        self.assertTrue(catalog.load_schema("appearance", 3).is_valid(document))
+        document["schemaVersion"] = 2
+        self.assertFalse(catalog.load_schema("appearance", 2).is_valid(document))
+
     def test_v3_smart_shuffle_is_configurable_in_both_players(self):
         path = catalog.CATALOG / "themes" / MINIMAL_THEME_ID / "2" / "appearance.json"
         appearance = catalog.load_json(path, catalog.THEME_DOCUMENT_LIMIT)
@@ -171,6 +188,19 @@ class CatalogValidationTest(unittest.TestCase):
         self.assertTrue(validator.is_valid(appearance))
         player["topActionSlots"] = ["smart-shuffle", "smart-shuffle", "menu"]
         self.assertFalse(validator.is_valid(appearance))
+
+    def test_v3_accepts_missing_or_legacy_boolean_action_spacing(self):
+        path = catalog.CATALOG / "themes" / MINIMAL_THEME_ID / "2" / "appearance.json"
+        appearance = catalog.load_json(path, catalog.THEME_DOCUMENT_LIMIT)
+        player = appearance["categories"]["playerAndQueue"]
+        validator = catalog.load_schema("appearance", 3)
+
+        player.pop("actionButtonsSpacedEvenly", None)
+        self.assertTrue(validator.is_valid(appearance))
+        for value in (True, False, 0, "false"):
+            with self.subTest(value=value):
+                player["actionButtonsSpacedEvenly"] = value
+                self.assertEqual(isinstance(value, bool), validator.is_valid(appearance))
 
     def test_v3_cover_dimming_fields_are_optional_and_bounded(self):
         path = catalog.CATALOG / "themes" / MINIMAL_THEME_ID / "2" / "appearance.json"
