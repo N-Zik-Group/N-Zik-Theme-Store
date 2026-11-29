@@ -156,7 +156,6 @@
       "showRemainingSongTime": true,
       "coverRoundnessDp": 12.0,
       "transparentActionBar": true,
-      "actionButtonsSpacedEvenly": true,
       "noBlur": true,
       "coverFadingEdge": true,
       "carousel": true,
