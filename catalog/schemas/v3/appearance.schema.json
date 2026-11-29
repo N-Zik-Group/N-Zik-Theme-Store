@@ -1760,7 +1760,8 @@
                               "favorites",
                               "remove",
                               "addToPlaylist",
-                              "export"
+                              "export",
+                              "closeQueue"
                             ]
                           },
                           "additionalProperties": {

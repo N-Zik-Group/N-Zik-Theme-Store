@@ -140,6 +140,16 @@ class CatalogValidationTest(unittest.TestCase):
         custom["podcast"] = {"order": ["smartShuffle"]}
         self.assertFalse(validator.is_valid(document))
 
+    def test_v3_queue_close_action_has_visibility_but_no_order(self):
+        queue = {"order": ["search"], "visibility": {"closeQueue": False}}
+        document = {"schemaVersion": 3, "categories": {"navigation": {
+            "position": "bottom-floating", "labels": "icon-only", "toolbars": {"custom": {"queue": queue}},
+        }}}
+        validator = catalog.load_schema("appearance", 3)
+        self.assertTrue(validator.is_valid(document))
+        queue["order"].insert(0, "closeQueue")
+        self.assertFalse(validator.is_valid(document))
+
     def test_v3_bottom_toolbar_can_include_audio_video_with_an_optional_switch(self):
         path = catalog.CATALOG / "themes" / MINIMAL_THEME_ID / "2" / "appearance.json"
         appearance = catalog.load_json(path, catalog.THEME_DOCUMENT_LIMIT)
