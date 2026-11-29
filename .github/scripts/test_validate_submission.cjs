@@ -29,7 +29,8 @@ function makeCandidate() {
   };
   const candidate = {
     ancestor: 'ancestor', base: 'base', head: 'head', changes: [],
-    read(ref, filename) {
+    read(ref, filename, optional = false) {
+      if (optional && !revisions[ref].has(filename)) return null;
       assert.ok(revisions[ref].has(filename), `Missing fixture ${ref}:${filename}`);
       return revisions[ref].get(filename);
     },
@@ -180,6 +181,35 @@ test('initial V2 publication of an existing V1 theme verifies the legacy revisio
   assert.throws(() => themeSubmission(otherOwner.candidate, id, login, themeId), /Only the owner/);
   put('base', themeIndex, { schemaVersion: 1, themes: [] });
   assert.throws(() => themeSubmission(candidate, id, login, themeId), /legacy theme changed on main/);
+});
+
+test('a V2 edit uses the next shared revision after an already published V3 edition', () => {
+  const { candidate, entry, put } = themeFixture({
+    published: true, appearanceVersion: 2, compatibility: { minVersionCode: 99 },
+  });
+  const v2Submission = JSON.parse(candidate.read('head', `${themePath}2/manifest.json`));
+  const v3Published = { themeId, revision: 2, author: { githubId: id, login } };
+  const v3Entry = { themeId, revision: 2,
+    manifestSha256: put('base', `${themePath}2/manifest.json`, v3Published) };
+  const v3Index = { schemaVersion: 1, themes: [v3Entry] };
+  put('ancestor', v3ThemeIndex, v3Index);
+  put('base', v3ThemeIndex, v3Index);
+  assert.throws(() => themeSubmission(candidate, id, login, themeId), /exactly its next revision/);
+
+  const next = { ...entry, revision: 3,
+    manifestSha256: put('head', `${themePath}3/manifest.json`, { ...v2Submission, revision: 3 }) };
+  const v2Index = JSON.parse(candidate.read('head', currentThemeIndex));
+  put('head', currentThemeIndex, { ...v2Index, themes: [next] });
+  for (const name of ['appearance.json', 'reviews.json']) {
+    put('head', `${themePath}3/${name}`, JSON.parse(candidate.read('head', `${themePath}2/${name}`)));
+  }
+  candidate.changes = candidate.changes.map(change => ({
+    ...change, filename: change.filename.replace(`${themePath}2/`, `${themePath}3/`),
+  }));
+  assert.deepEqual(themeSubmission(candidate, id, login, themeId).index.themes, [next]);
+
+  put('base', v3ThemeIndex, { ...v3Index, themes: [] });
+  assert.throws(() => themeSubmission(candidate, id, login, themeId), /Another theme listing changed on main/);
 });
 
 test('V2 Pure Black and Modern Black submissions use fixed dark previews even in System mode', () => {

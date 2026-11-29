@@ -79,25 +79,27 @@ function themeSubmission(candidate, id, login, themeId) {
   const current = currentIndex.themes.find(identifies);
   const entry = matchIndex(previousIndex, submittedIndex, 'themes', identifies);
   assert(isDeepStrictEqual(previous, current), 'The theme changed on main. Resubmit the next revision from N-Zik.');
-  let predecessor = current;
-  if (format === 2 && !predecessor) {
-    const previousLegacy = JSON.parse(read(ancestor, legacyThemeIndexPath)).themes.find(identifies);
-    predecessor = JSON.parse(read(base, legacyThemeIndexPath)).themes.find(identifies);
-    assert(isDeepStrictEqual(previousLegacy, predecessor), 'The legacy theme changed on main. Resubmit from N-Zik.');
+  // All editions share a revision directory and must agree about its next number and author.
+  const priorRevisions = current ? [current] : [];
+  for (const indexPath of themeIndexPaths.filter(path => path !== themeIndexPath)) {
+    const listingAt = ref => {
+      const bytes = read(ref, indexPath, indexPath !== legacyThemeIndexPath);
+      if (!bytes) return undefined;
+      const index = JSON.parse(bytes);
+      assert(Array.isArray(index.themes), 'Invalid published theme index.');
+      return index.themes.find(identifies);
+    };
+    const listed = listingAt(base);
+    const label = indexPath === legacyThemeIndexPath ? 'The legacy theme' : 'Another theme listing';
+    assert(isDeepStrictEqual(listingAt(ancestor), listed), `${label} changed on main. Resubmit from N-Zik.`);
+    if (listed) priorRevisions.push(listed);
   }
-  if (format === 3) {
-    for (const olderPath of [legacyThemeIndexPath, currentThemeIndexPath]) {
-      const olderPrevious = JSON.parse(read(ancestor, olderPath)).themes.find(identifies);
-      const olderCurrent = JSON.parse(read(base, olderPath)).themes.find(identifies);
-      assert(isDeepStrictEqual(olderPrevious, olderCurrent), 'An older theme listing changed on main. Resubmit from N-Zik.');
-      if (olderCurrent && olderCurrent.revision > (predecessor?.revision ?? 0)) predecessor = olderCurrent;
-    }
-  }
-  assert(Number.isSafeInteger(entry.revision) && entry.revision === (predecessor?.revision ?? 0) + 1,
+  const latestRevision = Math.max(0, ...priorRevisions.map(listing => listing.revision));
+  assert(Number.isSafeInteger(entry.revision) && entry.revision === latestRevision + 1,
     'A theme submission must add exactly its next revision.');
   const prefix = `catalog/themes/${themeId}/`;
   const directory = `${prefix}${entry.revision}/`;
-  if (predecessor) {
+  for (const predecessor of priorRevisions) {
     const bytes = read(base, `${prefix}${predecessor.revision}/manifest.json`);
     const published = JSON.parse(bytes);
     assert(sha256(bytes) === predecessor.manifestSha256 && published.themeId === themeId &&
@@ -224,8 +226,9 @@ function trustedCandidate(root, current) {
   git('fetch', '--no-tags', 'origin', `refs/pull/${number}/head`);
   assert(revision('rev-parse', 'FETCH_HEAD') === head.sha, 'The pull request branch changed after approval.');
   const ancestor = revision('merge-base', base.sha, head.sha);
-  function read(ref, filename) {
+  function read(ref, filename, optional = false) {
     const entry = revision('ls-tree', ref, '--', filename);
+    if (optional && !entry) return null;
     assert(/^100644 blob [0-9a-f]{40}\t/.test(entry), `Expected a regular data file: ${filename}`);
     return git('show', `${ref}:${filename}`);
   }
