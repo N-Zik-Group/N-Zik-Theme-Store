@@ -212,6 +212,41 @@ class CatalogValidationTest(unittest.TestCase):
                 player["actionButtonsSpacedEvenly"] = value
                 self.assertEqual(isinstance(value, bool), validator.is_valid(appearance))
 
+    def test_sparse_bottom_action_spacing_is_an_optional_v3_boolean(self):
+        path = catalog.CATALOG / "themes" / MINIMAL_THEME_ID / "2" / "appearance.json"
+        appearance = catalog.load_json(path, catalog.THEME_DOCUMENT_LIMIT)
+        player = appearance["categories"]["playerAndQueue"]
+        validator = catalog.load_schema("appearance", 3)
+        field = "sparseBottomActionsSpacedEvenly"
+        player.pop(field, None)
+        self.assertTrue(validator.is_valid(appearance))
+        for value in (True, False, 0, "false", None):
+            with self.subTest(value=value):
+                player[field] = value
+                self.assertEqual(isinstance(value, bool), validator.is_valid(appearance))
+
+        player[field] = False
+        catalog.validate_publication_compatibility({"compatibility": {"minVersionCode": 101}}, 3, appearance)
+        with self.assertRaisesRegex(ValueError, "version code 101"):
+            catalog.validate_publication_compatibility({"compatibility": {"minVersionCode": 100}}, 3, appearance)
+
+    def test_action_bar_width_is_an_optional_v3_enum(self):
+        path = catalog.CATALOG / "themes" / MINIMAL_THEME_ID / "2" / "appearance.json"
+        appearance = catalog.load_json(path, catalog.THEME_DOCUMENT_LIMIT)
+        player = appearance["categories"]["playerAndQueue"]
+        validator = catalog.load_schema("appearance", 3)
+        self.assertTrue(validator.is_valid(appearance))
+        sizes = ("medium", "small", "big", "biggest", "expanded")
+        for value in (*sizes, "wide", "Big", 80, True, None):
+            with self.subTest(value=value):
+                player["actionBarWidth"] = value
+                self.assertEqual(value in sizes, validator.is_valid(appearance))
+        player["actionBarWidth"] = "expanded"
+        for value in (True, False, 0, "true", None):
+            with self.subTest(follows_timeline=value):
+                player["actionBarWidthFollowsTimeline"] = value
+                self.assertEqual(isinstance(value, bool), validator.is_valid(appearance))
+
     def test_v3_cover_dimming_fields_are_optional_and_bounded(self):
         path = catalog.CATALOG / "themes" / MINIMAL_THEME_ID / "2" / "appearance.json"
         appearance = catalog.load_json(path, catalog.THEME_DOCUMENT_LIMIT)

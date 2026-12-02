@@ -46,6 +46,14 @@ When converting a V1 appearance, remove the `video` property from `playerAndQueu
 
 The `playerAndQueue` category defines `topActionSlots` with exactly three IDs in screen order. Use `none` to leave a slot empty. The category's optional `bottomActionOrder` accepts the previous wire IDs and `audioVideo`. Its optional `actionButtons.audioVideo` switch defaults to off.
 
+V3 supports three optional `playerAndQueue` fields for the bottom action bar.
+
+- `actionBarWidth` accepts `medium`, `small`, `big`, `biggest`, or `expanded`.
+- `actionBarWidthFollowsTimeline` is a boolean. Set it to `true` to use the timeline width or `false` to use the action bar width preset.
+- `sparseBottomActionsSpacedEvenly` is a boolean. Set it to `true` to evenly space one to three ordinary bottom actions, centering a single action. Set it to `false` to keep those actions in fixed slots.
+
+Applying a theme preserves the saved value of each omitted field. Previews use the Android defaults for omitted fields, with `medium` width, timeline syncing off, and sparse spacing on. If any of these fields is present, including an explicit `false`, set the manifest's `compatibility.minVersionCode` to at least 101.
+
 V3 exports omit the retired `actionButtonsSpacedEvenly` field. Existing V3 documents may still contain it as a boolean. V1 and V2 retain their original field requirement.
 
 When converting a V1 or V2 appearance, put the old `actionBarOrder` in `bottomActionOrder`, then remove `showTopActionsBar` and `navigation.toolbars.custom.playerTop`. Convert their layout to the three slots and use all `none` when the old top bar was disabled. Preserve the old Audio/Video fallback in the bottom bar unless the theme explicitly hid it. An enabled bottom Menu remains in the bottom bar. Keep the original revision and its index entry.

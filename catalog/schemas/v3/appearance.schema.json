@@ -219,6 +219,15 @@
             "actionButtonsSpacedEvenly": {
               "type": "boolean"
             },
+            "sparseBottomActionsSpacedEvenly": {
+              "type": "boolean"
+            },
+            "actionBarWidth": {
+              "enum": ["medium", "small", "big", "biggest", "expanded"]
+            },
+            "actionBarWidthFollowsTimeline": {
+              "type": "boolean"
+            },
             "noBlur": {
               "type": "boolean"
             },

@@ -25,49 +25,49 @@
       "path": "previews/player-dark-normal.webp",
       "role": "player",
       "caption": "Player · Dark · Normal",
-      "sha256": "8c2cd64fa6e97f15c0275ad45c0c79c7a977fa2ecaea307e56ab749c5726bbcd"
+      "sha256": "51e014ccccf7b083743ddf8f73a995719204de6e0453b2d3bc15b5d68fe13a05"
     },
     {
       "path": "previews/player-light-normal.webp",
       "role": "player",
       "caption": "Player · Light · Normal",
-      "sha256": "2f36af14e06a6891ced69d84592a5cbec04d961fe2e0c022978773f14ddd3723"
+      "sha256": "10b671f420c31c2a277ca98b10da286f1c6c51b99ccf2efb90ba5803739e4757"
     },
     {
       "path": "previews/player-dark-glass.webp",
       "role": "player",
       "caption": "Player · Dark · Glass",
-      "sha256": "7de8cba7c9579a409c2affcadb138670eb045c9247a6e47d31b8bb930b898db8"
+      "sha256": "092c399d9464f24b842164ef62310bbcdc2c3910167065d8f9fa212e8d3e74e3"
     },
     {
       "path": "previews/player-light-glass.webp",
       "role": "player",
       "caption": "Player · Light · Glass",
-      "sha256": "0532555e3e667ddf9b050aba8030e5f69570bf6edebb518ee57f09bcbbb50046"
+      "sha256": "60e2c692be24082e18e98258a23a8f7b4c50720c54ea46f2686e5c21c2056e0b"
     },
     {
       "path": "previews/queue-dark-normal.webp",
       "role": "queue",
       "caption": "Queue · Dark · Normal",
-      "sha256": "f6090f4ab81b4b11315b111036483c857e940a9a8411093050c78e36b7638ae7"
+      "sha256": "4379468519279e378d42006576431b7bbd4648833c233589cd365b01e5d1b192"
     },
     {
       "path": "previews/queue-light-normal.webp",
       "role": "queue",
       "caption": "Queue · Light · Normal",
-      "sha256": "f308619d4f392f9aea06377e46e6f7877513a5cc4e385954a3b9250af047501d"
+      "sha256": "e02cf6238709d0c2a5f1a709062224cb1eef3abf9c0ea05580665c9aa336d926"
     },
     {
       "path": "previews/queue-dark-glass.webp",
       "role": "queue",
       "caption": "Queue · Dark · Glass",
-      "sha256": "0f6d82ed315faad0bd3add43e56fb3c341daf66edec4ac2cc60433789ac24a1a"
+      "sha256": "7a905245702809201468b015e108636e033a3ea73d84cd4c05643bde2c38f127"
     },
     {
       "path": "previews/queue-light-glass.webp",
       "role": "queue",
       "caption": "Queue · Light · Glass",
-      "sha256": "60b856d3fe33e4b3f74358454110c6443b1e542d4e6ff6263cc21f28244951a3"
+      "sha256": "8f7f01b67bc36a281278d92b868b0abc39af1926a7f3706d643e7eca280f301f"
     },
     {
       "path": "previews/home-dark-normal.webp",
@@ -217,25 +217,25 @@
       "path": "previews/lyrics-dark-normal.webp",
       "role": "other",
       "caption": "Lyrics · Dark · Normal",
-      "sha256": "d8c434ed27424897ff304452f9cbd1772bac841a440d6fdd90d8e3c13be3c9e8"
+      "sha256": "f61823398be86531630d7a194b6dfe0c57ac02e68505b438b1ae2f94ea66b992"
     },
     {
       "path": "previews/lyrics-light-normal.webp",
       "role": "other",
       "caption": "Lyrics · Light · Normal",
-      "sha256": "84bad808efc5a698e531ee58b55023e8bfb7ad2a36f08de587073aa563a7dcbe"
+      "sha256": "86f7798bf4fccf74c988b871abb2b255e0db57ae3725663525cc61ef16a2b772"
     },
     {
       "path": "previews/lyrics-dark-glass.webp",
       "role": "other",
       "caption": "Lyrics · Dark · Glass",
-      "sha256": "252caaf84a7b1f41444be19a899737606587ab31ae5de19c05e0414975cb5222"
+      "sha256": "bcd255c926cc70588097ea6a10453bd1995b3c7fe9d5db7d6156cc16b77f4349"
     },
     {
       "path": "previews/lyrics-light-glass.webp",
       "role": "other",
       "caption": "Lyrics · Light · Glass",
-      "sha256": "9dbb6640efa5e908ad50b70bf2dccb15c249d17bc8e377d1c5eb123a69e1aa59"
+      "sha256": "868afc7b266e63e932ca564f77c7b05ac9b6989f29c7533371be42c511024b62"
     },
     {
       "path": "previews/artist-dark-normal.webp",
@@ -313,96 +313,96 @@
       "path": "previews/player-playing-dark-normal.webp",
       "role": "other",
       "caption": "Player playing · Dark · Normal",
-      "sha256": "b5c0076d0bcca8bb9a458cb1f75de93de4c3566974fd4d59aca0c61d471791a6"
+      "sha256": "7375c12ba9e90f4c3aeea53a698516298a1a2b710391dbc1b953741671a48d76"
     },
     {
       "path": "previews/player-playing-light-normal.webp",
       "role": "other",
       "caption": "Player playing · Light · Normal",
-      "sha256": "27666a0e2c4e0c81266feab408f665b57a936e362f9c7b9fd055f3aa5d8adcd6"
+      "sha256": "020940d377d8a078d7ba8283cbb0297d969c47e48bed1facd631c3fbf5ab45e5"
     },
     {
       "path": "previews/player-playing-dark-glass.webp",
       "role": "other",
       "caption": "Player playing · Dark · Glass",
-      "sha256": "d3c0338f84d730039507cb26c46ae2443525107f52579f84409ab098e0634d93"
+      "sha256": "32b2089a0b2f0558b2cca2c6747173bb9536e83da3d25bc9e542347272e60cf1"
     },
     {
       "path": "previews/player-playing-light-glass.webp",
       "role": "other",
       "caption": "Player playing · Light · Glass",
-      "sha256": "a0418fb986e54b2e665fd4692276b5602020630ac3568ec8aadcc8f0dff2ec24"
+      "sha256": "2b328ca9c96ba391ec8c2b923e2ba720623ad62c4bc1e6a114a133de2cee4845"
     },
     {
       "path": "previews/miniplayer-playing-dark-normal.webp",
       "role": "other",
       "caption": "Mini-player playing · Dark · Normal",
-      "sha256": "b8f51d418987b210157fa70fea9ecabd9103c7420492f89db2bc1fce09295ba8"
+      "sha256": "4474e1f89cc092720c631a6399bc79bd078254af91e6b83b027680458b5681c7"
     },
     {
       "path": "previews/miniplayer-playing-light-normal.webp",
       "role": "other",
       "caption": "Mini-player playing · Light · Normal",
-      "sha256": "746f4b0acec1adf47f2c22d8a9edaace7388adbab843d2b68e388375e213c411"
+      "sha256": "6fb21b65276395f6813d83d0645901e2541b5911c78af57baab63d6122ffc77d"
     },
     {
       "path": "previews/miniplayer-playing-dark-glass.webp",
       "role": "other",
       "caption": "Mini-player playing · Dark · Glass",
-      "sha256": "415e93f3e8be12d09569002dbddf9f46d36956dfa7c534cee1f90ba9c12a94a5"
+      "sha256": "a10bc4bca3d126759c63f8e4c19006b86b4728fa2b1b7df5319773776fb2f8f3"
     },
     {
       "path": "previews/miniplayer-playing-light-glass.webp",
       "role": "other",
       "caption": "Mini-player playing · Light · Glass",
-      "sha256": "a35b80c3b489fd902f67255a551d09a271aecf8518856c7b5f89e5fc7a0bdf02"
+      "sha256": "7076c8e9beae4c9ba94bb97a91fe44687c28ae6428c45529e23c79ad8598f282"
     },
     {
       "path": "previews/menu-dark-normal.webp",
       "role": "other",
-      "sha256": "9e3d48f42c9543fe4819db77c6ebf1dc5e4e12a307364040d34486f2175080a4",
+      "sha256": "4fea8d3711fc6e564048b0b26e5b071ae30e7adeae9f795fe62c1737e35cbd57",
       "caption": "Menu · Dark · Normal"
     },
     {
       "path": "previews/menu-light-normal.webp",
       "role": "other",
-      "sha256": "21b679e752fe276a2c8508ebadbfc8bf3146dfa19d5fb483a81b7796d1e9c429",
+      "sha256": "4942f27b57a522ce494f4c64acb1defa74d682d4b108095f0f5e54268ebb4565",
       "caption": "Menu · Light · Normal"
     },
     {
       "path": "previews/menu-dark-glass.webp",
       "role": "other",
-      "sha256": "cb15e9975d5640f1ff0830f0701701b275829a8f90922492ef43d22a47834276",
+      "sha256": "2f9a1b03ff66a1078a8051c76da8ce77e1b80cafc86910bc6a2f11b6e32c83ca",
       "caption": "Menu · Dark · Glass"
     },
     {
       "path": "previews/menu-light-glass.webp",
       "role": "other",
-      "sha256": "b82251c000a232e75786873cc4c584d857370981d8a4837a35f1875d0b97cf37",
+      "sha256": "b7a3726003d744274003e4efc4419c33dd597c8df70c1ac060e87d1e76f7e22e",
       "caption": "Menu · Light · Glass"
     },
     {
       "path": "previews/dialog-dark-normal.webp",
       "role": "other",
-      "sha256": "10bdb89983637a4f0b1eb8faf8190ebe8b5b4df66c177fcafcf6edc71326ab7d",
+      "sha256": "bcd0af62884912a3b8dd20ad812356cf0a0af564625bcfe65a9040ac1af90cd1",
       "caption": "Dialog · Dark · Normal"
     },
     {
       "path": "previews/dialog-light-normal.webp",
       "role": "other",
-      "sha256": "78256defa2dc41c5e34339c6abdd65688377e6c96b38d9028c4ebcd101e537b8",
+      "sha256": "802c21344e2078a292759abeb209091dec316fd35c34c03731d8cebdf2f9eaeb",
       "caption": "Dialog · Light · Normal"
     },
     {
       "path": "previews/dialog-dark-glass.webp",
       "role": "other",
-      "sha256": "7258c3baa08b37972b669ac17e36478d8d0b144b7f140a2f361b4c8439e59a11",
+      "sha256": "b67dd93fc28d894f5e212ab623a77f65eef8ee323d04cc4f25acf8bf893e0ca2",
       "caption": "Dialog · Dark · Glass"
     },
     {
       "path": "previews/dialog-light-glass.webp",
       "role": "other",
-      "sha256": "2baaa011f8ff200961aed4ed66f83aa52a3c2f2a4ca5b0f96357e279489b62a2",
+      "sha256": "63874797c932e83e09dc2c98c79bff14e79a904fa657b808d1ad72f854f0bd3f",
       "caption": "Dialog · Light · Glass"
     }
   ],
