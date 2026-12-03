@@ -1,6 +1,6 @@
 # AGENTS.md — N-Zik Theme Store
 
-**Version:** 1.0.0 | **Last updated:** 2026-11-18
+**Version:** 1.2.0 | **Last updated:** 2026-12-03
 
 Read [the catalog rules](rules/CODE.md), [the workflow rules](rules/WORKFLOW.md), and [the validation rules](rules/BUILD.md) before changing this repository. Match the maintainer’s language in conversation and use English for repository documentation and commit messages.
 
@@ -11,6 +11,17 @@ Read [the catalog rules](rules/CODE.md), [the workflow rules](rules/WORKFLOW.md)
 - `.github/workflows/` and `.github/scripts/` hold the GitHub automation.
 
 Follow the scope the maintainer authorized. Verify your changes and report the commit, test result and any remaining checks when you finish.
+
+## BMad and shared workspace
+
+See [BMad setup](rules/BMAD.md), [coding environments](rules/BMAD-TOOLS.md), [security](rules/SECURITY.md), and [recovery](rules/RECOVERY.md).
+
+- This catalog is one repository in the shared N-Zik workspace, alongside the Android, desktop and website repositories. Run catalog validation and Git commands from this repository.
+- Discover the nearest `_bmad/` by walking up from the working directory. In the standard layout, the shared BMad root is the enclosing workspace once initialized. Linked worktrees can use the main checkout or a configured `bmad.workspace` link. Do not create a separate installation merely because the active repository or IDE changed.
+- Discover skills from the active tool's available skills and read the selected `SKILL.md`. Use `bmad` for setup, repair and routing; `bmad-build` for an implementation handed over end to end; `bmad-agent-architect` for format/API architecture; and `bmad-agent-ux-designer` for design work. Use `bmad-code-review` when a code review is requested. Follow each installed skill's entry point and rendered workflow rather than copying an older workflow or invoking its internal sources directly.
+- Keep shared project settings separate from personal tool settings. BMad supports per-tool model and capability profiles; configuring Codex does not configure OpenCode or Antigravity. Use `bmad setup` in the active tool to inspect or configure its profile. Do not assume another tool's models, integrations or subagent support are available.
+- Preserve the catalog compatibility, validation and publishing rules below. Documentation-only maintenance can proceed directly within the authorized scope; it does not require the application implementation workflow. Show the resulting diff and checks, and obtain approval before committing or pushing unless the user already authorized that action.
+- Keep BMad-generated internals out of manual edits. Use `bmad setup` for runtime maintenance and `bmad-customize` for BMad overrides. Read shared planning paths from the resolved configuration; do not assume artifacts live inside this catalog repository.
 
 ## Appearance format changes
 
