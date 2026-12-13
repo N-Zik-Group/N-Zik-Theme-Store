@@ -1,0 +1,17 @@
+{
+    "schemaVersion": 1,
+    "githubId": 86283096,
+    "login": "AchyuthPajalesh",
+    "displayName": "guest",
+    "bio": "",
+    "avatar": {
+        "source": "github"
+    },
+    "banner": {
+        "source": "custom",
+        "asset": {
+            "path": "banner.webp",
+            "sha256": "c0e762dc28d66809c4198ba4461970f75c0b0ba3b5dbe1a2965d03b632906608"
+        }
+    }
+}
