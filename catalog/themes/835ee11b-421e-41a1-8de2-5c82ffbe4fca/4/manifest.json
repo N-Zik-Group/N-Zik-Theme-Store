@@ -24,165 +24,165 @@
     {
       "path": "previews/player-normal.webp",
       "role": "player",
-      "sha256": "0c062ae1242a4eb1d430db921140c6a5b71e13bd5006cc35f50dd65c89e01e81"
+      "sha256": "a43184ce1170f884de754c9e903714792dd3a6cd1f85c342537ffddfb28a0f81"
     },
     {
       "path": "previews/player-glass.webp",
       "role": "player",
-      "sha256": "4086ebc7633237e4fb58693fa1d68537979c3e5c9ffcc4743a958d6ba734808f"
+      "sha256": "8475095094989d6758795ddcd173a645782537c6eaab17714dc6e62805c14967"
     },
     {
       "path": "previews/queue-normal.webp",
       "role": "queue",
-      "sha256": "7477dd6fb7090ebf7112c667d5f24c51dc80b5e8c5a99ee3c3c2be9f3f721a04"
+      "sha256": "a349c8a7a88e8182a3d1d70d0e565e874178d928faa2021ba7723330c2fad88c"
     },
     {
       "path": "previews/queue-glass.webp",
       "role": "queue",
-      "sha256": "4361996a7110640b031c255c8aeb8f6af06579521d121f78949f0383f28f5ed3"
+      "sha256": "fc46826521fd94534afb36d86ae49e65486267d17eaa3edaa0f746795eaa49ee"
     },
     {
       "path": "previews/lyrics-normal.webp",
       "role": "other",
-      "sha256": "014446c0ba40575cf670b9c42f4502bba2cb32c0920886aa2ec62664b7df6866"
+      "sha256": "9c2bcd5ff599dfbb6cbd517ca7d84e0a1437e9aa5c575240976011840f35a764"
     },
     {
       "path": "previews/lyrics-glass.webp",
       "role": "other",
-      "sha256": "6c9db1ebd09a2c0246f9e4358b24ea88a5fe7038ae2e21af6481c8a809b2a832"
+      "sha256": "8750bdda5746da8e28695dcea1ba5df0353d65bba4b8c42eec28e1ac505770ba"
     },
     {
       "path": "previews/home-normal.webp",
       "role": "other",
-      "sha256": "07b103d4de99a7cf718cdb92d0db573314bc6b48078c5f1580a7289bbe4ccfb5"
+      "sha256": "a072644e4bc7465c755267af72ce2a343b0201bcddbc7fef2e4a73875b2cff85"
     },
     {
       "path": "previews/home-glass.webp",
       "role": "other",
-      "sha256": "4654f2e9badce34f9eaa863d53b97518cd03c8679fcbab81587df3513dfef218"
+      "sha256": "a42063d4a3c543fe1d3eef94b89f2c6dc1f00782ceec82385fa1784dccbfd957"
     },
     {
       "path": "previews/navigation-normal.webp",
       "role": "navigation",
-      "sha256": "8e799d42d2282099ee9e7abb4335eb43679d11d7b963eac03ed8e90ab123c02e"
+      "sha256": "f0a9fb3ec5d7adc2caedde03c31b0193e4aa99423623ecc66f07ef7c55b6bc17"
     },
     {
       "path": "previews/navigation-glass.webp",
       "role": "navigation",
-      "sha256": "877d904bd7d151cd01e9fdae7001b3cd7ef98614c77f14a5e8ded59dd88af0b1"
+      "sha256": "a82b3405500501a57896bb10c3086cd98ce043e4dfa7bcdcdcf51c9c05014fd4"
     },
     {
       "path": "previews/album-normal.webp",
       "role": "other",
-      "sha256": "7cee6e4ccf6e2b484470c296ac010ed6f2574ec8b5c9af7c5507a4d50781a062"
+      "sha256": "94cda7cd76ce608d810af8ba248eeb9317de474bceb13fa05beb4949c732d863"
     },
     {
       "path": "previews/album-glass.webp",
       "role": "other",
-      "sha256": "c24b314b0bd577921fba852b27f29d409b1d7a640ce34f8132a879152f404db0"
+      "sha256": "101389b93f9e462c3526a5f3306016941761e131c6109d227b4ee93e7c6619a3"
     },
     {
       "path": "previews/artist-normal.webp",
       "role": "other",
-      "sha256": "091f8fed983d4e0e2e3a0b8d1da8f857cfaee386672ec3ce23acfd8c0d3ce09e"
+      "sha256": "376a395617629f71d56b0b6c194ae18b180d4c955009abb3bf7416300e57c696"
     },
     {
       "path": "previews/artist-glass.webp",
       "role": "other",
-      "sha256": "85bfb0ecb999b92a41efc5a3c30f62838c71d584c345312b8bbbec5fa0b99737"
+      "sha256": "388e7f37fa2cb45d674d628dac938e39b7fb97ad463bb81c42c98d30c0f0e25d"
     },
     {
       "path": "previews/playlist-normal.webp",
       "role": "other",
-      "sha256": "6d63849a212f087801da9b00257a6e849e2f1be782bdff5828fa9ae179caee65"
+      "sha256": "d9c70583cb83f3c9f4616e9265a99900b6f5102d1e7e848dc1c147152cb7e4a6"
     },
     {
       "path": "previews/playlist-glass.webp",
       "role": "other",
-      "sha256": "60853c62fba4c69bf4a4d4c3c187696ab3266a251ac62d79f65c45b9164ff3f7"
+      "sha256": "410dc1513039b23f034319dd6c60e89c5208c5115f27c8f132cd4bf4ee428fb7"
     },
     {
       "path": "previews/local-playlist-normal.webp",
       "role": "other",
-      "sha256": "486a741c896dfe2f2e09e8c6ebe1c29c284164489a0f85dfcf095054c36f33c0"
+      "sha256": "67d0390f64edb17dc84076a2319cc45aac9b4aea66a1fe94273adb7b4c9ed097"
     },
     {
       "path": "previews/local-playlist-glass.webp",
       "role": "other",
-      "sha256": "fafb006437893fc2c42f3dfa0dc9189ab05bcef10f0585a6a672ff165e27f8ef"
+      "sha256": "d96501a599bfe65ef81377bfeb8fe9eb518929b3bee01335b587f6a38888d047"
     },
     {
       "path": "previews/search-normal.webp",
       "role": "other",
-      "sha256": "caa0cedc37e42d92f81f49a61ed0d271afa1a1b9836cca48820de503c353aab2"
+      "sha256": "4bcd1ceda9563f44d0ea8f053682ff6f452936731034b850d7c9d3c150dc8eab"
     },
     {
       "path": "previews/search-glass.webp",
       "role": "other",
-      "sha256": "4c60f22c50021291c878d7220ad6b6d329a443ce9a12e3e6330518156a46e4b4"
+      "sha256": "9aafb29e5f20786321c1883dd9212ba7b62787ac4cc52743f69329ddaa5759e9"
     },
     {
       "path": "previews/search-albums-normal.webp",
       "role": "other",
-      "sha256": "6c752950611a953541bf71c91801a4d29d859dac50fc63efa72d8df4aa57b011"
+      "sha256": "cfc4e0e7cbd5ade96a58d24be962e5eecbfd095fab9198ddbcc5710afc68d2a1"
     },
     {
       "path": "previews/search-albums-glass.webp",
       "role": "other",
-      "sha256": "ffd74841c7b456f6c123f3f0d490e82779fbb99acaec67428e267924e88ec765"
+      "sha256": "02b77ff92de399a43d2c67e8a87b8b5f557a9852a6c59846a3c10b3a08408853"
     },
     {
       "path": "previews/search-artists-normal.webp",
       "role": "other",
-      "sha256": "cba87ebc893325f934b4c70d865c71e3a1c3d8fb39f321f224ad61256d97d2ab"
+      "sha256": "d95c60d94fd446048ce4ee4bcc1f788de2d2138dd0063393099224aa8b0fe7eb"
     },
     {
       "path": "previews/search-artists-glass.webp",
       "role": "other",
-      "sha256": "99ebf6001cc3db5055ab342efc3dc8bcb7716a5c51e100d06979f30a15298cc3"
+      "sha256": "a4cc531f5050df350d9618e524252cdf1f8c6739263fac45bf7626f2bb4aedc9"
     },
     {
       "path": "previews/player-playing-normal.webp",
       "role": "other",
-      "sha256": "fcded7bd6db7d42edc59304499c012ee0e6fd7a05dd1bf1bffd81031e2e99391"
+      "sha256": "534018fec732ffd64409cbb1fdac326e5b7ab89db3faea6e442e8eddc48d095b"
     },
     {
       "path": "previews/player-playing-glass.webp",
       "role": "other",
-      "sha256": "b7767a33b849228e58cbb4434121555bc5cc78798ff6a9c1e1e6c736e19f8dce"
+      "sha256": "8f1804a4c6caf4648d9f4cc7ab136d3c5e26b7e2edc8d62cad5942457f0a6b67"
     },
     {
       "path": "previews/miniplayer-playing-normal.webp",
       "role": "other",
-      "sha256": "5f2b58008f4ff2f6b19f3ba513c17403b6591e9a8fe7ec59e787785e72494308"
+      "sha256": "58bdc38798cab102be2e37d9689882d0274899f9756d799012e22fa0cb25328a"
     },
     {
       "path": "previews/miniplayer-playing-glass.webp",
       "role": "other",
-      "sha256": "e29e38ed0839ad14e2bad298664f797d3028106bfc5115c877d25f19c1d54db1"
+      "sha256": "c423240860d8b9b97e4656de8835c9399d9c98039b9a23c2e016716af32196b8"
     },
     {
       "path": "previews/menu-normal.webp",
       "role": "other",
-      "sha256": "0ee0f411c90c994b00c51500752e50e13ad5a7aa43dad3c6aeccba9b80cac1b2",
+      "sha256": "a3dda9479d0c5287770567d657d220c6bc0a56b9994f5a352d1968bb5d06ab53",
       "caption": "Menu · Normal"
     },
     {
       "path": "previews/menu-glass.webp",
       "role": "other",
-      "sha256": "43f105c9fd4d875ef25a6f2d2e0c9ccd645fae9c3a85b1f79b711c916f042e1c",
+      "sha256": "9ed92886cfe37ef65738803794ea3bbed5f884ab1867ad1ce01631e882be6a66",
       "caption": "Menu · Glass"
     },
     {
       "path": "previews/dialog-normal.webp",
       "role": "other",
-      "sha256": "3054d088cf4f2550f856504cf991ebe5ed66cb54cd7922ba702f5c9a07c06eca",
+      "sha256": "98c49d8be2ee8f885a05e9916b2c03c2186df2797d7a20c7f2f09b85b2cf9d08",
       "caption": "Dialog · Normal"
     },
     {
       "path": "previews/dialog-glass.webp",
       "role": "other",
-      "sha256": "7dc3c6cfb0a8c9d013dfb602c1e8a177707264e430bf48d75ee4d1122407d15b",
+      "sha256": "29af748cb29f297cd7f313f75a3d2fdf2d5a1718a8d3f4ba072eb201c5ffb9d4",
       "caption": "Dialog · Glass"
     }
   ],
