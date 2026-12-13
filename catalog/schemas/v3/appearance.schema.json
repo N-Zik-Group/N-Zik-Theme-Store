@@ -1213,6 +1213,9 @@
                     "dl": {
                       "$ref": "#/$defs/songs-toolbar-off"
                     },
+                    "history": {
+                      "$ref": "#/$defs/songs-toolbar-disliked"
+                    },
                     "top": {
                       "$ref": "#/$defs/songs-toolbar-top"
                     },
@@ -1239,6 +1242,9 @@
                     },
                     "dev": {
                       "$ref": "#/$defs/artists-toolbar-dev"
+                    },
+                    "history": {
+                      "$ref": "#/$defs/artists-toolbar-all"
                     }
                   }
                 },
@@ -1257,6 +1263,9 @@
                     },
                     "dev": {
                       "$ref": "#/$defs/artists-toolbar-dev"
+                    },
+                    "history": {
+                      "$ref": "#/$defs/artists-toolbar-all"
                     }
                   }
                 },
@@ -1278,6 +1287,9 @@
                     },
                     "dev": {
                       "$ref": "#/$defs/library-toolbar-dev"
+                    },
+                    "history": {
+                      "$ref": "#/$defs/library-toolbar-history"
                     }
                   }
                 },
@@ -1858,6 +1870,9 @@
                     "dl": {
                       "$ref": "#/$defs/songs-sort-off"
                     },
+                    "history": {
+                      "$ref": "#/$defs/songs-sort-all"
+                    },
                     "top": {
                       "$ref": "#/$defs/songs-sort-top"
                     },
@@ -1881,6 +1896,9 @@
                     },
                     "art_dev": {
                       "$ref": "#/$defs/artists-sort-art_lib"
+                    },
+                    "art_hist": {
+                      "$ref": "#/$defs/artists-sort-art_hist"
                     }
                   }
                 },
@@ -1899,6 +1917,9 @@
                     },
                     "alb_dev": {
                       "$ref": "#/$defs/albums-sort-alb_dev"
+                    },
+                    "alb_hist": {
+                      "$ref": "#/$defs/albums-sort-alb_hist"
                     }
                   }
                 },
@@ -1920,6 +1941,9 @@
                     },
                     "lib_dev": {
                       "$ref": "#/$defs/library-sort-lib_pl"
+                    },
+                    "lib_history": {
+                      "$ref": "#/$defs/library-sort-lib_history"
                     }
                   }
                 },
@@ -2026,11 +2050,12 @@
                           "disliked",
                           "cached",
                           "downloaded",
+                          "history",
                           "top",
                           "on-device"
                         ]
                       },
-                      "maxItems": 7,
+                      "maxItems": 8,
                       "uniqueItems": true
                     },
                     "disliked": {
@@ -2046,6 +2071,9 @@
                       "type": "boolean"
                     },
                     "downloaded": {
+                      "type": "boolean"
+                    },
+                    "history": {
                       "type": "boolean"
                     },
                     "top": {
@@ -2067,10 +2095,11 @@
                           "all",
                           "favorites",
                           "disliked",
-                          "on-device"
+                          "on-device",
+                          "history"
                         ]
                       },
-                      "maxItems": 4,
+                      "maxItems": 5,
                       "uniqueItems": true
                     },
                     "disliked": {
@@ -2083,6 +2112,9 @@
                       "type": "boolean"
                     },
                     "on-device": {
+                      "type": "boolean"
+                    },
+                    "history": {
                       "type": "boolean"
                     }
                   }
@@ -2098,10 +2130,11 @@
                           "all",
                           "favorites",
                           "disliked",
-                          "on-device"
+                          "on-device",
+                          "history"
                         ]
                       },
-                      "maxItems": 4,
+                      "maxItems": 5,
                       "uniqueItems": true
                     },
                     "disliked": {
@@ -2114,6 +2147,9 @@
                       "type": "boolean"
                     },
                     "on-device": {
+                      "type": "boolean"
+                    },
+                    "history": {
                       "type": "boolean"
                     }
                   }
@@ -2130,10 +2166,11 @@
                           "pinned-playlists",
                           "rewind",
                           "yt-playlists",
-                          "on-device"
+                          "on-device",
+                          "history"
                         ]
                       },
-                      "maxItems": 5,
+                      "maxItems": 6,
                       "uniqueItems": true
                     },
                     "yt-playlists": {
@@ -2147,6 +2184,9 @@
                     },
                     "rewind": {
                       "type": "boolean"
+                    },
+                    "history": {
+                      "type": "boolean"
                     }
                   }
                 },
@@ -2158,7 +2198,9 @@
                       "type": "array",
                       "items": {
                         "enum": [
+                          "quick-access",
                           "tips",
+                          "history",
                           "charts",
                           "related-albums",
                           "similar-artists",
@@ -2190,8 +2232,14 @@
                           "generic-ytm-sections"
                         ]
                       },
-                      "maxItems": 30,
+                      "maxItems": 32,
                       "uniqueItems": true
+                    },
+                    "quick-access": {
+                      "type": "boolean"
+                    },
+                    "history": {
+                      "type": "boolean"
                     },
                     "tips": {
                       "type": "boolean"
@@ -3969,6 +4017,172 @@
           "type": "object",
           "propertyNames": {
             "enum": [
+              "Name",
+              "SongCount",
+              "ListeningTime",
+              "PlayCount",
+              "DateAdded"
+            ]
+          },
+          "additionalProperties": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "artists-sort-art_hist": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "order": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "LastPlayed",
+              "Name",
+              "PlayCount",
+              "ListeningTime",
+              "DateAdded",
+              "Custom"
+            ]
+          },
+          "maxItems": 6,
+          "uniqueItems": true
+        },
+        "visibility": {
+          "type": "object",
+          "propertyNames": {
+            "enum": [
+              "LastPlayed",
+              "Name",
+              "PlayCount",
+              "ListeningTime",
+              "DateAdded",
+              "Custom"
+            ]
+          },
+          "additionalProperties": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "albums-sort-alb_hist": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "order": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "LastPlayed",
+              "AlbumName",
+              "Artist",
+              "Year",
+              "DateAdded",
+              "PlayCount",
+              "Duration",
+              "Custom"
+            ]
+          },
+          "maxItems": 8,
+          "uniqueItems": true
+        },
+        "visibility": {
+          "type": "object",
+          "propertyNames": {
+            "enum": [
+              "LastPlayed",
+              "AlbumName",
+              "Artist",
+              "Year",
+              "DateAdded",
+              "PlayCount",
+              "Duration",
+              "Custom"
+            ]
+          },
+          "additionalProperties": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "library-toolbar-history": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "order": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "sort",
+              "search",
+              "sync",
+              "shuffle",
+              "smart-shuffle",
+              "item-selector",
+              "play-next",
+              "enqueue",
+              "add-to-playlist",
+              "import-menu",
+              "export-dialog",
+              "delete-playlists",
+              "item-size"
+            ]
+          },
+          "maxItems": 13,
+          "uniqueItems": true
+        },
+        "visibility": {
+          "type": "object",
+          "propertyNames": {
+            "enum": [
+              "sort",
+              "search",
+              "sync",
+              "shuffle",
+              "smart_shuffle",
+              "item_selector",
+              "play_next",
+              "enqueue",
+              "add_to_playlist",
+              "import_menu",
+              "export_dialog",
+              "delete_playlists",
+              "item_size"
+            ]
+          },
+          "additionalProperties": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "library-sort-lib_history": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "order": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "LastPlayed",
+              "Name",
+              "SongCount",
+              "ListeningTime",
+              "PlayCount",
+              "DateAdded"
+            ]
+          },
+          "maxItems": 6,
+          "uniqueItems": true
+        },
+        "visibility": {
+          "type": "object",
+          "propertyNames": {
+            "enum": [
+              "LastPlayed",
               "Name",
               "SongCount",
               "ListeningTime",

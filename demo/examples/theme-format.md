@@ -44,6 +44,19 @@ When converting a V1 appearance, remove the `video` property from `playerAndQueu
 
 ## Appearance V3
 
+Home keeps the existing `navigation.homeSections.quickPicks` field. The optional
+`quick-access` and `history` switches control Quick access and History. Their IDs
+can also appear in `order` alongside `tips`, the Quick picks row. Both sections
+are visible by default. Previews use demo artwork and listening activity.
+
+The optional `navigation.homeSections.songs.history` switch controls the History
+filter in Songs. The filter is visible by default. Its ID `history` can appear
+in the eight-item Songs order. The `navigation.toolbars.songs.history` toolbar
+uses the Downloaded actions except Export cache. For Smart Shuffle, use
+`smart-shuffle` in `order` and `smart_shuffle` in `visibility`.
+The `navigation.sortMenus.songs.history` menu uses the All songs sort options.
+Listening records, pinned shortcuts and widget content stay on the device.
+
 The `playerAndQueue` category defines `topActionSlots` with exactly three IDs in screen order. Use `none` to leave a slot empty. The category's optional `bottomActionOrder` accepts the previous wire IDs and `audioVideo`. Its optional `actionButtons.audioVideo` switch defaults to off.
 
 V3 supports the following optional `playerAndQueue` fields for the action bar, subtitles and overlay buttons.
@@ -81,7 +94,7 @@ The app downloads the media in [demo/v1](../v1/) on demand. The demo includes sq
 Each new submission includes one Normal and one Glass preview for each of these views:
 
 - Player, queue and lyrics.
-- Quick Picks and library/navigation.
+- Home and library/navigation.
 - Album, artist, online playlist and local playlist.
 - Online search results for songs, albums and artists.
 

@@ -212,6 +212,83 @@ class CatalogValidationTest(unittest.TestCase):
                 player["actionButtonsSpacedEvenly"] = value
                 self.assertEqual(isinstance(value, bool), validator.is_valid(appearance))
 
+    def test_v3_home_activity_sections(self):
+        path = catalog.CATALOG / "themes" / MINIMAL_THEME_ID / "2" / "appearance.json"
+        appearance = catalog.load_json(path, catalog.THEME_DOCUMENT_LIMIT)
+        validator = catalog.load_schema("appearance", 3)
+        home = appearance["categories"]["navigation"].setdefault("homeSections", {})
+        layout = home.setdefault("quickPicks", {})
+        layout.update({"quick-access": False, "history": True, "order": ["history", "quick-access", "tips"]})
+        self.assertTrue(validator.is_valid(appearance))
+        for key, value in (("quick-access", 1), ("history", "true"), ("order", ["history", "history"]),
+                           ("order", ["quick_access"])):
+            with self.subTest(key=key):
+                home["quickPicks"] = {**layout, key: value}
+                self.assertFalse(validator.is_valid(appearance))
+
+    def test_v3_home_songs_history_accepts_only_portable_controls(self):
+        validator = catalog.load_schema("appearance", 3)
+        order = ["all", "favorites", "disliked", "cached", "downloaded", "history", "top", "on-device"]
+        navigation = {
+            "position": "bottom-floating", "labels": "icon-only",
+            "homeSections": {"songs": {"order": order, "history": False}},
+            "toolbars": {"songs": {"history": {
+                "order": ["sort", "smart-shuffle", "play-next"],
+                "visibility": {"play_next": True, "smart_shuffle": False},
+            }}},
+            "sortMenus": {"songs": {"history": {"order": ["DatePlayed", "Downloaded"], "visibility": {"Artist": False}}}},
+        }
+        document = {"schemaVersion": 3, "categories": {"navigation": navigation}}
+        self.assertTrue(validator.is_valid(document))
+        for group, invalid in (
+            ("homeSections", {"history": 1}),
+            ("homeSections", {"order": ["history", "history"]}),
+            ("toolbars", {"history": {"order": ["import-menu"]}}),
+            ("toolbars", {"history": {"order": ["smart_shuffle"]}}),
+            ("toolbars", {"history": {"visibility": {"smart-shuffle": True}}}),
+            ("toolbars", {"history": {"visibility": {"export_cache": False}}}),
+            ("sortMenus", {"history": {"order": ["OnDevice"]}}),
+        ):
+            with self.subTest(group=group, invalid=invalid):
+                changed = {**navigation, group: {"songs": invalid}}
+                self.assertFalse(validator.is_valid({**document, "categories": {"navigation": changed}}))
+        document["schemaVersion"] = 2
+        self.assertFalse(catalog.load_schema("appearance", 2).is_valid(document))
+
+    def test_v3_collection_history_uses_each_library_menu(self):
+        validator = catalog.load_schema("appearance", 3)
+        for group, menu, criterion in (("artists", "art_hist", "ListeningTime"),
+                                       ("albums", "alb_hist", "AlbumName"),
+                                       ("library", "lib_history", "SongCount")):
+            chip = "playlists" if group == "library" else group
+            action = "import-menu" if group == "library" else "position-lock"
+            navigation = {
+                "position": "bottom-floating", "labels": "icon-only",
+                "homeSections": {chip: {"order": ["all", "history"], "history": False}},
+                "toolbars": {group: {"history": {
+                    "order": ["sort", "smart-shuffle", action], "visibility": {"smart_shuffle": True},
+                }}},
+                "sortMenus": {group: {menu: {
+                    "order": ["LastPlayed", criterion], "visibility": {"LastPlayed": False},
+                }}},
+            }
+            document = {"schemaVersion": 3, "categories": {"navigation": navigation}}
+            with self.subTest(group=group):
+                self.assertTrue(validator.is_valid(document))
+                legacy = {**document, "schemaVersion": 2}
+                self.assertFalse(catalog.load_schema("appearance", 2).is_valid(legacy))
+            for section, invalid in (
+                ("homeSections", {chip: {"history": 1}}),
+                ("homeSections", {chip: {"order": ["history", "history"]}}),
+                ("toolbars", {group: {"history": {"order": ["smart_shuffle"]}}}),
+                ("toolbars", {group: {"history": {"visibility": {"smart-shuffle": True}}}}),
+                ("sortMenus", {group: {menu: {"order": ["OnDevice"]}}}),
+                ("sortMenus", {group: {menu: {"visibility": {"Unknown": True}}}}),
+            ):
+                with self.subTest(group=group, section=section, invalid=invalid):
+                    changed = {**navigation, section: invalid}
+                    self.assertFalse(validator.is_valid({**document, "categories": {"navigation": changed}}))
+
     def test_v3_video_subtitle_style_is_optional_and_typed(self):
         path = catalog.CATALOG / "themes" / MINIMAL_THEME_ID / "2" / "appearance.json"
         appearance = catalog.load_json(path, catalog.THEME_DOCUMENT_LIMIT)
