@@ -90,6 +90,29 @@ class CatalogValidationTest(unittest.TestCase):
                     with self.assertRaisesRegex(ValueError, "version code 99"):
                         self.validate_theme(published=True)
 
+    def test_v3_system_bars_and_mini_player_line(self):
+        path = catalog.CATALOG / "themes" / MINIMAL_THEME_ID / "2" / "appearance.json"
+        appearance = catalog.load_json(path, catalog.THEME_DOCUMENT_LIMIT)
+        validator = catalog.load_schema("appearance", 3)
+        player = appearance["categories"]["playerAndQueue"]
+        glass = appearance["categories"]["glass"]
+        player["backgroundProgress"] = "mini-player-line"
+        areas = glass.setdefault("areas", {})
+        modes = ("disabled", "contour-only", "glass-only", "glass-and-contour")
+        for status in modes:
+            for navigation in modes:
+                areas["top-bar"] = navigation
+                areas["system-status-bar"] = status
+                areas["system-navigation-bar"] = navigation
+                self.assertTrue(validator.is_valid(appearance))
+        for key in ("top-bar", "system-status-bar", "system-navigation-bar"):
+            areas[key] = False
+            self.assertFalse(validator.is_valid(appearance))
+            del areas[key]
+            self.assertTrue(validator.is_valid(appearance))
+        player["backgroundProgress"] = "unknown"
+        self.assertFalse(validator.is_valid(appearance))
+
     def test_v3_action_slots_are_required_distinct_and_gated(self):
         path = catalog.CATALOG / "themes" / MINIMAL_THEME_ID / "2" / "appearance.json"
         appearance = catalog.load_json(path, catalog.THEME_DOCUMENT_LIMIT)

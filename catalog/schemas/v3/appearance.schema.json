@@ -642,6 +642,7 @@
               "enum": [
                 "player",
                 "mini-player",
+                "mini-player-line",
                 "both",
                 "disabled"
               ]
@@ -2711,6 +2712,15 @@
               "type": "object",
               "additionalProperties": false,
               "properties": {
+                "top-bar": {
+                  "$ref": "#/$defs/glassAreaMode"
+                },
+                "system-status-bar": {
+                  "$ref": "#/$defs/glassAreaMode"
+                },
+                "system-navigation-bar": {
+                  "$ref": "#/$defs/glassAreaMode"
+                },
                 "header": {
                   "$ref": "#/$defs/glassAreaMode"
                 },
