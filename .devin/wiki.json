@@ -1,0 +1,110 @@
+{
+  "repo_notes": [
+    "Document the public N-Zik Theme Store repository in English. Start with README.md, AGENTS.md, rules/ and demo/examples/theme-format.md.",
+    "Use real relative paths from this checkout. Trace one public example from its index to its numbered revision. Never expose private reports, personal credentials or unpublished submissions.",
+    "Separate the public catalog, example files and demo assets. Android import, export and rendering code lives in the separate N-Zik repository. Distinguish local checks from GitHub publication."
+  ],
+  "pages": [
+    {
+      "title": "Overview",
+      "page_notes": [
+        {
+          "content": "Map catalog/themes, catalog/creators, catalog/schemas, demo and .github. Provide separate reading paths for theme authors and maintainers."
+        }
+      ]
+    },
+    {
+      "title": "Catalog and revisions",
+      "page_notes": [
+        {
+          "content": "Follow a themeId and revision from catalog/themes/index-v3.json to its manifest.json, appearance.json and previews. Explain what data belongs in the manifest and what the index verifies."
+        }
+      ]
+    },
+    {
+      "title": "Compatible readers",
+      "parent": "Catalog and revisions",
+      "page_notes": [
+        {
+          "content": "Compare index.json, index-v2.json and index-v3.json. Explain selection by supported version, minimum app versions and how older downloads remain available. Do not infer the appearance format from the index filename alone."
+        }
+      ]
+    },
+    {
+      "title": "Portable appearance",
+      "parent": "Catalog and revisions",
+      "page_notes": [
+        {
+          "content": "Use catalog/schemas/v3/appearance.schema.json and demo/examples/theme-format.md. Distinguish compatible optional settings, defaults used in previews and missing settings on apply. Cover the V1 and V2 readers."
+        }
+      ]
+    },
+    {
+      "title": "Integrity checks",
+      "parent": "Catalog and revisions",
+      "page_notes": [
+        {
+          "content": "Trace validate_theme_index, validate_theme and check_hash in .github/scripts/validate_catalog.py. Explain UUIDs, safe relative paths, exact-byte hashes and why a published revision is preserved."
+        }
+      ]
+    },
+    {
+      "title": "Creators and reviews",
+      "page_notes": [
+        {
+          "content": "Describe profile lookup in catalog/creators/index.json and explain the distinct purposes of verified.json and blocked.json. Describe review metadata with public examples only."
+        }
+      ]
+    },
+    {
+      "title": "Submission workflow",
+      "page_notes": [
+        {
+          "content": "Follow CONTRIBUTING.md and .github/scripts/validate_submission.cjs. Show how a theme and its index entry are reviewed together. Explain which checks are automatic and which decisions require a maintainer."
+        }
+      ]
+    },
+    {
+      "title": "Moderation and trust",
+      "parent": "Submission workflow",
+      "page_notes": [
+        {
+          "content": "Trace assign-reports.yml and blocked-contributors.yml. Explain trusted base code, author checks and minimum permissions without reproducing reports or credentials."
+        }
+      ]
+    },
+    {
+      "title": "Demo and previews",
+      "page_notes": [
+        {
+          "content": "Distinguish demo/examples, demo/v1 and demo/stock. Use only demo inputs and explain Normal and Glass coverage for both light and dark scenes."
+        }
+      ]
+    },
+    {
+      "title": "Stock gallery",
+      "parent": "Demo and previews",
+      "page_notes": [
+        {
+          "content": "Trace demo/stock/index.json to a WebP and its hash. Review validate_stock_previews and test_stock_previews.py. Distinguish stock gallery checks from catalog theme revisions."
+        }
+      ]
+    },
+    {
+      "title": "Validation",
+      "page_notes": [
+        {
+          "content": "Use rules/BUILD.md and .github/workflows/validate-catalog.yml for commands. Cover the Python catalog and PR checks and the Node submission and moderation tests. Explain local validation without suggesting that it publishes anything."
+        }
+      ]
+    },
+    {
+      "title": "Android integration",
+      "page_notes": [
+        {
+          "content": "Describe how the published contract relates to the Android reader, writer and preview tests. Separate feature-specific version gates from schema support and explain when coordination with Mobile is necessary."
+        }
+      ]
+    }
+  ]
+}
