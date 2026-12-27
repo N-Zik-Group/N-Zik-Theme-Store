@@ -113,6 +113,40 @@ class CatalogValidationTest(unittest.TestCase):
         player["backgroundProgress"] = "unknown"
         self.assertFalse(validator.is_valid(appearance))
 
+    def test_v3_quality_flags_and_scroll_distance(self):
+        path = catalog.CATALOG / "themes" / MINIMAL_THEME_ID / "2" / "appearance.json"
+        appearance = catalog.load_json(path, catalog.THEME_DOCUMENT_LIMIT)
+        validator = catalog.load_schema("appearance", 3)
+        player = appearance["categories"]["playerAndQueue"]
+        for field in ("showMiniPlayerQuality", "showPlayerMenuQuality", "showPlayerQuality"):
+            for value in (True, False, 0, "true", None):
+                player[field] = value
+                self.assertEqual(isinstance(value, bool), validator.is_valid(appearance), field)
+            del player[field]
+        nav = appearance["categories"]["navigation"] = {"position": "left", "labels": "icon-only"}
+        for value in (0, 1, 96, 160, 240, 320, 480, 640, None, "320", -1, 200, True):
+            nav["collapseDistanceDp"] = value
+            self.assertEqual(type(value) is int and value in (0, 1, 96, 160, 240, 320, 480, 640), validator.is_valid(appearance), value)
+
+    def test_v3_pause_resume_fade_is_optional_and_uses_player_durations(self):
+        path = catalog.CATALOG / "themes" / MINIMAL_THEME_ID / "2" / "appearance.json"
+        appearance = catalog.load_json(path, catalog.THEME_DOCUMENT_LIMIT)
+        player = appearance["categories"]["playerAndQueue"]
+        player.pop("pauseResumeFade", None)
+        validator = catalog.load_schema("appearance", 3)
+        self.assertTrue(validator.is_valid(appearance))
+        for value in ["disabled"] + [f"{ms}ms" for ms in range(100, 1001, 100)]:
+            with self.subTest(value=value):
+                player["pauseResumeFade"] = value
+                self.assertTrue(validator.is_valid(appearance))
+        with self.assertRaisesRegex(ValueError, "version code 101"):
+            catalog.validate_publication_compatibility({"compatibility": {"minVersionCode": 100}}, 3, appearance)
+        catalog.validate_publication_compatibility({"compatibility": {"minVersionCode": 101}}, 3, appearance)
+        for value in (None, False, 300, "Disabled", "0ms", "250ms", "1100ms"):
+            with self.subTest(value=value):
+                player["pauseResumeFade"] = value
+                self.assertFalse(validator.is_valid(appearance))
+
     def test_v3_action_slots_are_required_distinct_and_gated(self):
         path = catalog.CATALOG / "themes" / MINIMAL_THEME_ID / "2" / "appearance.json"
         appearance = catalog.load_json(path, catalog.THEME_DOCUMENT_LIMIT)

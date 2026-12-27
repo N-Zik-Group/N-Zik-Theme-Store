@@ -44,6 +44,19 @@ When converting a V1 appearance, remove the `video` property from `playerAndQueu
 
 ## Appearance V3
 
+V3 supports three optional booleans in `playerAndQueue`. Set `showMiniPlayerQuality`,
+`showPlayerMenuQuality` and `showPlayerQuality` independently to display source
+quality in the mini player, track menu and full player. Stock enables all three.
+Stock uses 1 dp for `navigation.collapseDistanceDp` so controls fold on the first scroll.
+Use 0 to keep controls visible or 96, 160, 240, 320, 480 or 640 dp for a longer scroll.
+Omitting any of these fields preserves the corresponding user preference.
+
+The optional `playerAndQueue.pauseResumeFade` controls the audio fade on pause
+and resume. Use `disabled` or a duration from `100ms` to `1000ms` in 100 ms steps.
+Stock resets this setting to `300ms` when you apply Player and queue. If an older
+theme omits the field, previews use `300ms` and applying it keeps your current
+duration. This setting leaves crossfade between tracks unchanged.
+
 Home keeps the existing `navigation.homeSections.quickPicks` field. The optional
 `quick-access` and `history` switches control Quick access and History. Their IDs
 can also appear in `order` alongside `tips`, the Quick picks row. Both sections

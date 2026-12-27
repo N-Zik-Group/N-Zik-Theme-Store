@@ -861,6 +861,32 @@
             "holdToSpeedUp": {
               "type": "boolean"
             },
+            "showMiniPlayerQuality": {
+              "type": "boolean"
+            },
+            "showPlayerMenuQuality": {
+              "type": "boolean"
+            },
+            "showPlayerQuality": {
+              "type": "boolean"
+            },
+            "pauseResumeFade": {
+              "type": "string",
+              "enum": [
+                "disabled",
+                "100ms",
+                "200ms",
+                "300ms",
+                "400ms",
+                "500ms",
+                "600ms",
+                "700ms",
+                "800ms",
+                "900ms",
+                "1000ms"
+              ],
+              "default": "300ms"
+            },
             "holdToSpeedUpRate": {
               "type": "number",
               "minimum": 1.1,
@@ -1040,6 +1066,10 @@
             "labels"
           ],
           "properties": {
+            "collapseDistanceDp": {
+              "type": "integer",
+              "enum": [0, 1, 96, 160, 240, 320, 480, 640]
+            },
             "position": {
               "enum": [
                 "left",
