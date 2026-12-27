@@ -51,6 +51,24 @@ Stock uses 1 dp for `navigation.collapseDistanceDp` so controls fold on the firs
 Use 0 to keep controls visible or 96, 160, 240, 320, 480 or 640 dp for a longer scroll.
 Omitting any of these fields preserves the corresponding user preference.
 
+The four library views share one Display menu. In `navigation`, each of
+`homeSongsDisplay`, `homeArtistDisplay`, `homeAlbumDisplay` and `homeLibraryDisplay`
+accepts `grid`, `compact`, `standard` or `detailed`. The corresponding
+`homeSongsItemSize`, `homeArtistItemSize`, `homeAlbumItemSize` and `homeLibraryItemSize`
+fields remember the grid size (`small`, `medium` or `big`) even in a list.
+Use `display` in both toolbar order and visibility. The app still accepts
+`item-size` in older orders and `item_size` in older visibility maps.
+
+`queueDisplay` and the seven search fields in `navigation` each accept one preset.
+The six values are `grid_small`, `grid_medium`, `grid_large`, `list_compact`,
+`list_standard` and `list_detailed`. Stock uses `list_standard` for the queue,
+`searchSongsDisplay`, `searchArtistsDisplay` and `searchVideosDisplay`. It uses
+`grid_medium` for `searchAlbumsDisplay`, `searchPlaylistsDisplay`,
+`searchFeaturedDisplay` and `searchPodcastsDisplay`. Explicit presets take
+precedence over the legacy `searchGridLayouts` mask. Omit `navigation` entirely
+to preserve the listener's layout when distributing a player theme.
+The personal setting that hides artwork and disables video stays on the device.
+
 The optional `playerAndQueue.pauseResumeFade` controls the audio fade on pause
 and resume. Use `disabled` or a duration from `100ms` to `1000ms` in 100 ms steps.
 Stock resets this setting to `300ms` when you apply Player and queue. If an older

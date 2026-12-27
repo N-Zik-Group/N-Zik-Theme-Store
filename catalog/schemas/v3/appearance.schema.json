@@ -1794,6 +1794,7 @@
                             "enum": [
                               "locate",
                               "search",
+                              "display",
                               "discover",
                               "download",
                               "deleteDownloads",
@@ -1816,6 +1817,7 @@
                             "enum": [
                               "locate",
                               "search",
+                              "display",
                               "discover",
                               "download",
                               "deleteDownloads",
@@ -2582,6 +2584,69 @@
                 "big"
               ]
             },
+            "homeSongsItemSize": {
+              "enum": [
+                "small",
+                "medium",
+                "big"
+              ]
+            },
+            "homeSongsDisplay": {
+              "enum": [
+                "grid",
+                "compact",
+                "standard",
+                "detailed"
+              ]
+            },
+            "homeArtistDisplay": {
+              "enum": [
+                "grid",
+                "compact",
+                "standard",
+                "detailed"
+              ]
+            },
+            "homeAlbumDisplay": {
+              "enum": [
+                "grid",
+                "compact",
+                "standard",
+                "detailed"
+              ]
+            },
+            "homeLibraryDisplay": {
+              "enum": [
+                "grid",
+                "compact",
+                "standard",
+                "detailed"
+              ]
+            },
+            "queueDisplay": {
+              "$ref": "#/$defs/displayPreset"
+            },
+            "searchSongsDisplay": {
+              "$ref": "#/$defs/displayPreset"
+            },
+            "searchAlbumsDisplay": {
+              "$ref": "#/$defs/displayPreset"
+            },
+            "searchArtistsDisplay": {
+              "$ref": "#/$defs/displayPreset"
+            },
+            "searchVideosDisplay": {
+              "$ref": "#/$defs/displayPreset"
+            },
+            "searchPlaylistsDisplay": {
+              "$ref": "#/$defs/displayPreset"
+            },
+            "searchFeaturedDisplay": {
+              "$ref": "#/$defs/displayPreset"
+            },
+            "searchPodcastsDisplay": {
+              "$ref": "#/$defs/displayPreset"
+            },
             "searchGridLayouts": {
               "type": "string",
               "pattern": "^[01]{7}(?![\\s\\S])"
@@ -2985,6 +3050,16 @@
     }
   },
   "$defs": {
+    "displayPreset": {
+      "enum": [
+        "grid_small",
+        "grid_medium",
+        "grid_large",
+        "list_compact",
+        "list_standard",
+        "list_detailed"
+      ]
+    },
     "miniPlayerButton": {
       "enum": [
         "play-pause",
@@ -3155,10 +3230,12 @@
               "import-menu",
               "export-dialog",
               "update",
-              "smart-trash"
+              "smart-trash",
+              "display",
+              "item-size"
             ]
           },
-          "maxItems": 19,
+          "maxItems": 21,
           "uniqueItems": true
         },
         "visibility": {
@@ -3183,7 +3260,9 @@
               "import_menu",
               "export_dialog",
               "update",
-              "smart_trash"
+              "smart_trash",
+              "display",
+              "item_size"
             ]
           },
           "additionalProperties": {
@@ -3217,10 +3296,12 @@
               "export-dialog",
               "export-cache",
               "update",
-              "smart-trash"
+              "smart-trash",
+              "display",
+              "item-size"
             ]
           },
-          "maxItems": 18,
+          "maxItems": 20,
           "uniqueItems": true
         },
         "visibility": {
@@ -3244,7 +3325,9 @@
               "export_dialog",
               "export_cache",
               "update",
-              "smart_trash"
+              "smart_trash",
+              "display",
+              "item_size"
             ]
           },
           "additionalProperties": {
@@ -3276,10 +3359,12 @@
               "add-to-playlist",
               "export-dialog",
               "update",
-              "smart-trash"
+              "smart-trash",
+              "display",
+              "item-size"
             ]
           },
-          "maxItems": 16,
+          "maxItems": 18,
           "uniqueItems": true
         },
         "visibility": {
@@ -3301,7 +3386,9 @@
               "add_to_playlist",
               "export_dialog",
               "update",
-              "smart_trash"
+              "smart_trash",
+              "display",
+              "item_size"
             ]
           },
           "additionalProperties": {
@@ -3328,10 +3415,12 @@
               "play-next",
               "enqueue",
               "add-to-favorite",
-              "add-to-playlist"
+              "add-to-playlist",
+              "display",
+              "item-size"
             ]
           },
-          "maxItems": 11,
+          "maxItems": 13,
           "uniqueItems": true
         },
         "visibility": {
@@ -3348,7 +3437,9 @@
               "play_next",
               "enqueue",
               "add_to_favorite",
-              "add_to_playlist"
+              "add_to_playlist",
+              "display",
+              "item_size"
             ]
           },
           "additionalProperties": {
@@ -3381,10 +3472,12 @@
               "add-to-playlist",
               "export-dialog",
               "update",
-              "smart-trash"
+              "smart-trash",
+              "display",
+              "item-size"
             ]
           },
-          "maxItems": 17,
+          "maxItems": 19,
           "uniqueItems": true
         },
         "visibility": {
@@ -3407,7 +3500,9 @@
               "add_to_playlist",
               "export_dialog",
               "update",
-              "smart_trash"
+              "smart_trash",
+              "display",
+              "item_size"
             ]
           },
           "additionalProperties": {
@@ -3436,10 +3531,11 @@
               "enqueue",
               "add-to-playlist",
               "export-dialog",
+              "display",
               "item-size"
             ]
           },
-          "maxItems": 13,
+          "maxItems": 14,
           "uniqueItems": true
         },
         "visibility": {
@@ -3458,6 +3554,7 @@
               "enqueue",
               "add_to_playlist",
               "export_dialog",
+              "display",
               "item_size"
             ]
           },
@@ -3484,10 +3581,11 @@
               "play-next",
               "enqueue",
               "add-to-playlist",
+              "display",
               "item-size"
             ]
           },
-          "maxItems": 10,
+          "maxItems": 11,
           "uniqueItems": true
         },
         "visibility": {
@@ -3503,6 +3601,7 @@
               "play_next",
               "enqueue",
               "add_to_playlist",
+              "display",
               "item_size"
             ]
           },
@@ -3533,10 +3632,11 @@
               "import-menu",
               "export-dialog",
               "delete-playlists",
+              "display",
               "item-size"
             ]
           },
-          "maxItems": 14,
+          "maxItems": 15,
           "uniqueItems": true
         },
         "visibility": {
@@ -3556,6 +3656,7 @@
               "import_menu",
               "export_dialog",
               "delete_playlists",
+              "display",
               "item_size"
             ]
           },
@@ -3582,10 +3683,11 @@
               "enqueue",
               "add-to-playlist",
               "delete-playlists",
+              "display",
               "item-size"
             ]
           },
-          "maxItems": 10,
+          "maxItems": 11,
           "uniqueItems": true
         },
         "visibility": {
@@ -3601,6 +3703,7 @@
               "enqueue",
               "add_to_playlist",
               "delete_playlists",
+              "display",
               "item_size"
             ]
           },
@@ -4168,10 +4271,11 @@
               "import-menu",
               "export-dialog",
               "delete-playlists",
+              "display",
               "item-size"
             ]
           },
-          "maxItems": 13,
+          "maxItems": 14,
           "uniqueItems": true
         },
         "visibility": {
@@ -4190,6 +4294,7 @@
               "import_menu",
               "export_dialog",
               "delete_playlists",
+              "display",
               "item_size"
             ]
           },

@@ -180,6 +180,37 @@ class CatalogValidationTest(unittest.TestCase):
         legacy = catalog.load_json(path / "1" / "manifest.json")
         catalog.validate_gallery(legacy, colors=colors)
 
+    def test_v3_library_presentation_is_optional_and_independent_of_media_visibility(self):
+        navigation = {"position": "bottom-floating", "labels": "icon-only"}
+        document = {"schemaVersion": 3, "categories": {"navigation": navigation}}
+        validator = catalog.load_schema("appearance", 3)
+        self.assertTrue(validator.is_valid(document))
+        navigation.update({
+            "homeSongsItemSize": "big", "homeSongsDisplay": "grid", "homeAlbumDisplay": "compact",
+            "homeArtistDisplay": "standard", "homeLibraryDisplay": "detailed",
+            "toolbars": {
+                group: {"all": {"order": ["display", "item-size"], "visibility": {"display": True, "item_size": False}}}
+                for group in ("songs", "albums", "artists", "library")
+            },
+        })
+        self.assertTrue(validator.is_valid(document))
+        navigation["toolbars"]["custom"] = {
+            "queue": {"order": ["locate", "display"], "visibility": {"display": True}},
+        }
+        for field in ("queue", "searchSongs", "searchAlbums", "searchArtists", "searchVideos",
+                      "searchPlaylists", "searchFeatured", "searchPodcasts"):
+            for preset in ("grid_small", "grid_medium", "grid_large", "list_compact", "list_standard", "list_detailed"):
+                navigation[f"{field}Display"] = preset
+                self.assertTrue(validator.is_valid(document), (field, preset))
+        for key, invalid in (("homeAlbumDisplay", "unknown"), ("homeSongsItemSize", "large"),
+                             ("queueDisplay", "grid"), ("searchVideosDisplay", "small"), ("hideMedia", True)):
+            with self.subTest(key=key):
+                self.assertFalse(validator.is_valid({
+                    "schemaVersion": 3, "categories": {"navigation": {**navigation, key: invalid}},
+                }))
+        for version in (1, 2):
+            self.assertFalse(catalog.load_schema("appearance", version).is_valid({**document, "schemaVersion": version}))
+
     def test_v3_smart_shuffle_is_an_independent_music_toolbar_action(self):
         custom = {
             surface: {"order": ["shuffle", "smartShuffle"], "visibility": {"shuffle": False, "smartShuffle": True}}
