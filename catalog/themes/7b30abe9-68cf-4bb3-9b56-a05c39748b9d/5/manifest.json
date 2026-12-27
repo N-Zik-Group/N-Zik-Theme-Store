@@ -1,0 +1,185 @@
+{
+  "schemaVersion": 3,
+  "themeId": "7b30abe9-68cf-4bb3-9b56-a05c39748b9d",
+  "revision": 5,
+  "title": "Normal theme",
+  "description": "a normal theme with a few twicks (this theme was not designed for glass)",
+  "author": {
+    "githubId": 196932432,
+    "login": "yrrrad8"
+  },
+  "tags": [
+    "blur",
+    "dark"
+  ],
+  "compatibility": {
+    "minVersionCode": 101
+  },
+  "appearance": {
+    "path": "appearance.json",
+    "sha256": "3fea8d891e98cf27f66a0e4bcdb3738818c4262a1bba5d40dbc6edf29632cb8e"
+  },
+  "previews": [
+    {
+      "path": "previews/player-normal.webp",
+      "role": "player",
+      "sha256": "973a25a165becc8316bbb8da3f6af3e8019d2ee2bd81fadda3e490ccef884ede"
+    },
+    {
+      "path": "previews/player-glass.webp",
+      "role": "player",
+      "sha256": "26ac4481402d5f4e038329956f322b93daa54b64d0bb476d2f718d76de107fa1"
+    },
+    {
+      "path": "previews/queue-normal.webp",
+      "role": "queue",
+      "sha256": "a5fc94e62edeed25ae8c0e7deed2590fe6a91ccbc4e6b8b4a1549b2d5fd299fa"
+    },
+    {
+      "path": "previews/queue-glass.webp",
+      "role": "queue",
+      "sha256": "32cd0b64ac1da9eeed55d546e6e5be108c215102cd0f29177ce44ca868e95af0"
+    },
+    {
+      "path": "previews/lyrics-normal.webp",
+      "role": "other",
+      "sha256": "c76e5238520a46d12c04438e99ead0cc34f5d8155921eb6dd0386a1d22283b45"
+    },
+    {
+      "path": "previews/lyrics-glass.webp",
+      "role": "other",
+      "sha256": "4f734a1b7e71a7dc25b4584e006c4a86fba63d4bdfa48ae400b4cbcd8e6c927e"
+    },
+    {
+      "path": "previews/home-normal.webp",
+      "role": "other",
+      "sha256": "3039a789aed09b325c0f0d9bc8f55869108843048b5f1570f42d78ae56d0baf4"
+    },
+    {
+      "path": "previews/home-glass.webp",
+      "role": "other",
+      "sha256": "6e88bfc524012cdf7ff9ea8dd9293ceb58c3380a7107e1b0c6ac3f21e30cb929"
+    },
+    {
+      "path": "previews/navigation-normal.webp",
+      "role": "navigation",
+      "sha256": "924657e82d2e3fddb465b35af81dfb25741adbc4ff5a6400f649392d8518d95d"
+    },
+    {
+      "path": "previews/navigation-glass.webp",
+      "role": "navigation",
+      "sha256": "0ecbf112493e864116cf329249744925ec0c281050dedd215725ebd697008fc1"
+    },
+    {
+      "path": "previews/album-normal.webp",
+      "role": "other",
+      "sha256": "2c22f573cc7ba9ad2cc8e1b9ee5db46a336a57e1dee038be3f2e50b04b28b6f8"
+    },
+    {
+      "path": "previews/album-glass.webp",
+      "role": "other",
+      "sha256": "f6c8e07e2eca359c42f326a469cce6b202527603dd9191f0a1998e22767c2924"
+    },
+    {
+      "path": "previews/artist-normal.webp",
+      "role": "other",
+      "sha256": "9e6c031ec824400e54ba65a73a680c832ff0155fbed62ccbe332e359648027ca"
+    },
+    {
+      "path": "previews/artist-glass.webp",
+      "role": "other",
+      "sha256": "2d167c7302be7b8fdae5d82cea33ccb4594c80af94f5e149f2ae696841b3ae92"
+    },
+    {
+      "path": "previews/playlist-normal.webp",
+      "role": "other",
+      "sha256": "c3f18fde8fdeee53fb4398b5eeaa5e2219586d443a117e7eaedc742494784795"
+    },
+    {
+      "path": "previews/playlist-glass.webp",
+      "role": "other",
+      "sha256": "30f4b9fdbe20159d01651cc6b962635970505e9c716d069debae36166f9ddb72"
+    },
+    {
+      "path": "previews/local-playlist-normal.webp",
+      "role": "other",
+      "sha256": "01e287b19f53dbe2dac1affb38c0741b1fba399e93bebe791525b9f4eaa397c6"
+    },
+    {
+      "path": "previews/local-playlist-glass.webp",
+      "role": "other",
+      "sha256": "5803d274685405711d656ef3481707b5348736a2675ecbf815346779ff70ed48"
+    },
+    {
+      "path": "previews/search-normal.webp",
+      "role": "other",
+      "sha256": "69dd8be6b5f9ac942411d49f73be94f28eff1d3f5ac89c4bdd617bbebcf13d6a"
+    },
+    {
+      "path": "previews/search-glass.webp",
+      "role": "other",
+      "sha256": "e270c9a5f43907f78ddee8a15e7ab1af464543e02e2aee11fdacdc066ab19619"
+    },
+    {
+      "path": "previews/search-albums-normal.webp",
+      "role": "other",
+      "sha256": "afc5cf1056a88d680547498cd5a1e9f2bb27399084ff17c4116da09bf7654c02"
+    },
+    {
+      "path": "previews/search-albums-glass.webp",
+      "role": "other",
+      "sha256": "8b4e0766abd1c7b7b62c195b48dbeac07ad7fe73a071793dc5fb0e9f42b046a4"
+    },
+    {
+      "path": "previews/search-artists-normal.webp",
+      "role": "other",
+      "sha256": "a40f9e415e6750d7bd4b267645911c9d737de6d88555574dfa294cc53417a1d9"
+    },
+    {
+      "path": "previews/search-artists-glass.webp",
+      "role": "other",
+      "sha256": "caf825bd49ef7472211222d6e441be87b4f1e75680a9c032da929cfa87a78b4f"
+    },
+    {
+      "path": "previews/player-playing-normal.webp",
+      "role": "other",
+      "sha256": "0162b654bb944704cd41997f46cb52a95e8dad1da5ffe2300fe2e2c94f82c451"
+    },
+    {
+      "path": "previews/player-playing-glass.webp",
+      "role": "other",
+      "sha256": "4ad85d7e30071275c57ab56baf8feb02442cff393bdf71bfc38434ca530565a7"
+    },
+    {
+      "path": "previews/miniplayer-playing-normal.webp",
+      "role": "other",
+      "sha256": "edf8d89b8802878ff2178e7cf1ade6e0b48e0de353257e5ad135e5875ce6aa70"
+    },
+    {
+      "path": "previews/miniplayer-playing-glass.webp",
+      "role": "other",
+      "sha256": "558fcfb9a738accb07584c04629bff01880c0105efd4678e29e0f4513f6b50d7"
+    },
+    {
+      "path": "previews/menu-normal.webp",
+      "role": "other",
+      "sha256": "9dc6063d302a14997b23cf9ee63bb7007a07f8edf9af3471a74618a8a95572ad"
+    },
+    {
+      "path": "previews/menu-glass.webp",
+      "role": "other",
+      "sha256": "f0b6713b44e1cff8ed8b89cd3dfddf5a896ea5bac301123297c586989ad99ce6"
+    },
+    {
+      "path": "previews/dialog-normal.webp",
+      "role": "other",
+      "sha256": "f84c46447c21e8d3069bd296a8c05f4b857f12d4dca8710c72dda8aeb64be78c"
+    },
+    {
+      "path": "previews/dialog-glass.webp",
+      "role": "other",
+      "sha256": "85525ccb2af0205ebaddd05a5cc697a2b0122f00c33eb50d65f7940748ef68da"
+    }
+  ],
+  "publishedOn": "2026-11-17"
+}

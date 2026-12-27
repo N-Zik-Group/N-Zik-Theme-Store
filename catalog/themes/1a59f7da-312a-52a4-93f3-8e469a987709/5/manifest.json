@@ -1,0 +1,218 @@
+{
+  "schemaVersion": 3,
+  "themeId": "1a59f7da-312a-52a4-93f3-8e469a987709",
+  "revision": 5,
+  "title": "Pitch Black Gradient",
+  "description": "Pitch Black mode with a linear animated gradient and a pin timeline.",
+  "author": {
+    "githubId": 292738521,
+    "login": "N-Zik-Group"
+  },
+  "tags": [
+    "built-in",
+    "dark",
+    "animated-gradient"
+  ],
+  "compatibility": {
+    "minVersionCode": 101
+  },
+  "appearance": {
+    "path": "appearance.json",
+    "sha256": "1c8f4a2b85e471b476d2e1b254dc298769ac3259b57dacbc044216ee2acde835"
+  },
+  "previews": [
+    {
+      "path": "previews/player-normal.webp",
+      "role": "player",
+      "caption": "Player · Normal",
+      "sha256": "2df70c5bdc8a3bc56686924a73610e696accfe5a6faa671d0050219e95861d8e"
+    },
+    {
+      "path": "previews/player-glass.webp",
+      "role": "player",
+      "caption": "Player · Glass",
+      "sha256": "66f2d31529f592aacca922b12e824f39a2c8481ae5e3d1ac97eba6b3936449ba"
+    },
+    {
+      "path": "previews/queue-normal.webp",
+      "role": "queue",
+      "caption": "Queue · Normal",
+      "sha256": "2d8e0e55df0d9d0cefbaecdbeca24cac21e6d7e243cbbc57bf4f3844d35989d6"
+    },
+    {
+      "path": "previews/queue-glass.webp",
+      "role": "queue",
+      "caption": "Queue · Glass",
+      "sha256": "8dc8c4988500ecad1839c2e2232c39f91c136c987cf1f0370d5e0f10d96893a9"
+    },
+    {
+      "path": "previews/home-normal.webp",
+      "role": "other",
+      "caption": "Home · Normal",
+      "sha256": "80d7735f2664938abfa7d596353f86c6e07ac8d85b8f69225b1c83bdba9450e7"
+    },
+    {
+      "path": "previews/home-glass.webp",
+      "role": "other",
+      "caption": "Home · Glass",
+      "sha256": "c206c4c6ee53edcfe93618f25d53bda4dea002cffb48ae89cca14fabec2430f5"
+    },
+    {
+      "path": "previews/navigation-normal.webp",
+      "role": "navigation",
+      "caption": "Library and navigation · Normal",
+      "sha256": "d9c09049510ac290751e2d31ac793b1a15c8ab7a919106737200784ecbcbf096"
+    },
+    {
+      "path": "previews/navigation-glass.webp",
+      "role": "navigation",
+      "caption": "Library and navigation · Glass",
+      "sha256": "9dffe14db9c153ea7163f0866a2153da89644452ae66f87aab9df3b459cf2d4a"
+    },
+    {
+      "path": "previews/search-normal.webp",
+      "role": "other",
+      "caption": "Search · Normal",
+      "sha256": "61a2c9266a0a872c40077dae07a606e558b52b0f623f2246e994de46a517db76"
+    },
+    {
+      "path": "previews/search-glass.webp",
+      "role": "other",
+      "caption": "Search · Glass",
+      "sha256": "48fdeef6df9aff186d8ad1af6cadf7849ae2576e44d6e4ce9ef3103c9bda6434"
+    },
+    {
+      "path": "previews/album-normal.webp",
+      "role": "other",
+      "caption": "Album · Normal",
+      "sha256": "dbc75f66d591ef985bc517cc3b01cb33fa53f728e624f8c78e4f601628b25fb8"
+    },
+    {
+      "path": "previews/album-glass.webp",
+      "role": "other",
+      "caption": "Album · Glass",
+      "sha256": "e042d88702cf9266a51bd25de2ef941ec4fd84bb41a005cd4ce491778796f7c7"
+    },
+    {
+      "path": "previews/search-albums-normal.webp",
+      "role": "other",
+      "caption": "Search albums · Normal",
+      "sha256": "1a04e100a1b0b1168664036db392dfa9d634f7f18ec45cac174fd4f3cdc2b555"
+    },
+    {
+      "path": "previews/search-albums-glass.webp",
+      "role": "other",
+      "caption": "Search albums · Glass",
+      "sha256": "9ed8f17d78cfe88926acd4be75e37a7ed692a188eb20dc0c7d5be2224a06c703"
+    },
+    {
+      "path": "previews/search-artists-normal.webp",
+      "role": "other",
+      "caption": "Search artists · Normal",
+      "sha256": "f9054ac748597e65dc3df488bda7b179fd4bcb2ce116dcce86fe35bca9840363"
+    },
+    {
+      "path": "previews/search-artists-glass.webp",
+      "role": "other",
+      "caption": "Search artists · Glass",
+      "sha256": "4b1ff41aefeef3f2850a6605d71363d97187c50a291b72de701b31bef0c9cb27"
+    },
+    {
+      "path": "previews/lyrics-normal.webp",
+      "role": "other",
+      "caption": "Lyrics · Normal",
+      "sha256": "b1cd0677ec7fd45827406eed1e3319fcc3f54e748711fcf2f606ed618ba3dc3d"
+    },
+    {
+      "path": "previews/lyrics-glass.webp",
+      "role": "other",
+      "caption": "Lyrics · Glass",
+      "sha256": "38230da6a0c4b85df7e17fd46c74ba274588bcc8d538980e346917590d765b59"
+    },
+    {
+      "path": "previews/artist-normal.webp",
+      "role": "other",
+      "caption": "Artist · Normal",
+      "sha256": "eb7d4a835b3475c640f17952a1c9b1b6eaff32c3a202d1703bbad00c0e814408"
+    },
+    {
+      "path": "previews/artist-glass.webp",
+      "role": "other",
+      "caption": "Artist · Glass",
+      "sha256": "58b62edaf107beee0c49926263eb59a936144c7839f51126d08e82ec168532db"
+    },
+    {
+      "path": "previews/playlist-normal.webp",
+      "role": "other",
+      "caption": "Playlist · Normal",
+      "sha256": "728799f011c39b6fbe5dad05a4b39841fe87a693bfe4359bb04de9057cea8ef8"
+    },
+    {
+      "path": "previews/playlist-glass.webp",
+      "role": "other",
+      "caption": "Playlist · Glass",
+      "sha256": "005b54a1c224a8abfeef7b9faf9a470768a67ffbafc690998e5c5f3acb3cf36f"
+    },
+    {
+      "path": "previews/local-playlist-normal.webp",
+      "role": "other",
+      "caption": "Local playlist · Normal",
+      "sha256": "ba9b4af338e351ba9cae4e31b082815ce44befea56c09669ad5ae7890d5e14ee"
+    },
+    {
+      "path": "previews/local-playlist-glass.webp",
+      "role": "other",
+      "caption": "Local playlist · Glass",
+      "sha256": "25b6ca279afae2c5f2680c75dba2af590a98da47da3aad6a65423d5338b07f88"
+    },
+    {
+      "path": "previews/player-playing-normal.webp",
+      "role": "other",
+      "caption": "Player playing · Normal",
+      "sha256": "12c2b36fa90cdf8c4d100637f922bdf1bf9085be9309b53cbd018c1711134bc1"
+    },
+    {
+      "path": "previews/player-playing-glass.webp",
+      "role": "other",
+      "caption": "Player playing · Glass",
+      "sha256": "d1e68bdb002639e3bf51f53d9085c753d22894c2fe9ae9a0a33a6ada40ae1d18"
+    },
+    {
+      "path": "previews/miniplayer-playing-normal.webp",
+      "role": "other",
+      "caption": "Mini-player playing · Normal",
+      "sha256": "9812ccf322470f1f9ca215f15a81d353e81559fd8d64e4b499e0d0f3e7bfdc50"
+    },
+    {
+      "path": "previews/miniplayer-playing-glass.webp",
+      "role": "other",
+      "caption": "Mini-player playing · Glass",
+      "sha256": "fab4666f8482e26c7f1b5a4e9a4c8d6fad3d09d7820710f0357bbf000900197e"
+    },
+    {
+      "path": "previews/menu-normal.webp",
+      "role": "other",
+      "sha256": "e24d6e902c7ca9533c6af7ab420e73bea9fa77d87f274bdb66cdbafaef612c30",
+      "caption": "Menu · Normal"
+    },
+    {
+      "path": "previews/menu-glass.webp",
+      "role": "other",
+      "sha256": "31a3c750dca039597c4b94c8aaae26fa48ad0abfb8a419cea8c0673ad74bcbd7",
+      "caption": "Menu · Glass"
+    },
+    {
+      "path": "previews/dialog-normal.webp",
+      "role": "other",
+      "sha256": "940b27dfdf66692a7404b7dc61c63666b59def7b868c88b527ea3f8e654483f8",
+      "caption": "Dialog · Normal"
+    },
+    {
+      "path": "previews/dialog-glass.webp",
+      "role": "other",
+      "sha256": "05e4021c97be18980d2230b3af077946eb9a199a2e5edab8a92aec6f62f14c35",
+      "caption": "Dialog · Glass"
+    }
+  ],
+  "publishedOn": "2026-11-13"
+}

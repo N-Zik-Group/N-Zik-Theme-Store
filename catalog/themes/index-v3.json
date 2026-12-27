@@ -5,58 +5,58 @@
   "themes": [
     {
       "themeId": "99edc843-6a9b-5753-8e76-cc11fe9b3295",
-      "revision": 4,
-      "manifestSha256": "67c0fd05495de050435bc23d3ed0657b9b98ac2c81d3317fee9a6817484f6430"
+      "revision": 5,
+      "manifestSha256": "e8b9ae1d260c34cdb948cba0a6367d825cf5c9153922a6db582c82c00a2fd254"
     },
     {
       "themeId": "8f13dfe9-5dc9-5dc3-b563-aa9f11cf67b7",
-      "revision": 4,
-      "manifestSha256": "fe8f6c11f58fe7ab9de813e2b5b880aca4d7d3f8423b2db5968cea5007221f07"
+      "revision": 5,
+      "manifestSha256": "b9f299ef0c41fbcfbde5217ee3f6540ba0f9a0d4709f7fec14ce6501d9df87c7"
     },
     {
       "themeId": "8d06299d-a4c1-5dc7-bf21-8694af77ae36",
-      "revision": 4,
-      "manifestSha256": "c20a1785597b4afe09823c98080c612b1096acacdccb77d863a570c4ef60435c"
+      "revision": 5,
+      "manifestSha256": "c56eb88361fee91afc01cdbab5b5b4dc71cfb05e0e17d73939e38e7bf2a7b4a7"
     },
     {
       "themeId": "e9fb0ce8-3b8d-5c96-9d00-f4d5f1fdcf4a",
-      "revision": 4,
-      "manifestSha256": "da317afbcde4accb1eeb70ef0c20a7bd67807a58edda6adec0f4973e88b37e54"
+      "revision": 5,
+      "manifestSha256": "607db04a9e8c8e70ec0e04aa1eaa3563686ff67c087ca2f6b4a42d9ff0865be1"
     },
     {
       "themeId": "1a59f7da-312a-52a4-93f3-8e469a987709",
-      "revision": 4,
-      "manifestSha256": "b2ba1c5be5318259e670ba8dbce706f3ff8d8ea046f905f4257c6c46030b87df"
+      "revision": 5,
+      "manifestSha256": "27f43569fdcc19295752575c2a46fb231109a8230e809da34385d0fdb5de2b8d"
     },
     {
       "themeId": "481186ac-8178-55b6-a20d-a01dbc5efe64",
-      "revision": 4,
-      "manifestSha256": "36acff028e7d5aba7040d404a1100400f1910be766b9ed2dfce0155b50488615"
+      "revision": 5,
+      "manifestSha256": "4b9fe37eb2cba07722a1d9a03fdc42359058b3d33018c4756b662c5356737bdb"
     },
     {
       "themeId": "835ee11b-421e-41a1-8de2-5c82ffbe4fca",
-      "revision": 5,
-      "manifestSha256": "a6028776839fe05e688ce20422fa7b63e5a582739311b0eba14de783d9b73877"
+      "revision": 6,
+      "manifestSha256": "fc618ba044f8691f4cd9dc561d3f35dbef51e7636d976ca646672fa787cfadfd"
     },
     {
       "themeId": "791a6aa9-72e1-43eb-997a-7d3ce3130d1f",
-      "revision": 4,
-      "manifestSha256": "ce7c4baedf784e3b7990fc85c63d76a5a8eb4c3335f3070f07b29aec5da03b0d"
+      "revision": 5,
+      "manifestSha256": "3fefc867412a19cdc3bf684974ccf4deeb2fa772e87019a12a2855a91f853d78"
     },
     {
       "themeId": "7b30abe9-68cf-4bb3-9b56-a05c39748b9d",
-      "revision": 4,
-      "manifestSha256": "0639988cc267d9c4f75a76a713d5434f11cb8db383d85302766fbcf9e493fa0f"
+      "revision": 5,
+      "manifestSha256": "c07053c9a6bc173d9d7c36cd698499ec841f7f133733b509fdd3ae4fa1be64e6"
     },
     {
       "themeId": "f02f0f57-6ed2-42d5-b4a1-4beac21d458c",
-      "revision": 4,
-      "manifestSha256": "d20eeb7cd514816f4924412f7ff216b0e20af1d72a50f27f14083ed5f14ed830"
+      "revision": 5,
+      "manifestSha256": "8d7abad66a1b7b2195dbac8c219e6a6221656148da9bbba63fe5ee759759c19c"
     },
     {
       "themeId": "383583d4-f96e-4464-bb0f-131415a46cd5",
-      "revision": 5,
-      "manifestSha256": "b01aececbc737ceecd684df3bc177d201660791140368567c6a25291fcf03edb"
+      "revision": 6,
+      "manifestSha256": "b0129848f47ff8ef5d4c5667de6d2241c2ea02bfb556d55d54fc5efa7ba156ec"
     }
   ]
 }
