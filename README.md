@@ -106,6 +106,7 @@ If fork cleanup fails after publication, the theme remains published and the pul
 <a href="https://github.com/yrrrad8"><img src="https://avatars.githubusercontent.com/u/196932432?v=4" width="54" height="54" alt="yrrrad8" title="yrrrad8" /></a>
 <a href="https://github.com/OrangeZXZ"><img src="https://avatars.githubusercontent.com/u/104271365?v=4" width="54" height="54" alt="OrangeZXZ" title="OrangeZXZ" /></a>
 <a href="https://github.com/PuddleS1ime"><img src="https://avatars.githubusercontent.com/u/108204941?v=4" width="54" height="54" alt="PuddleS1ime" title="PuddleS1ime" /></a>
+<a href="https://github.com/AchyuthPajalesh"><img src="https://avatars.githubusercontent.com/u/86283096?v=4" width="54" height="54" alt="AchyuthPajalesh" title="AchyuthPajalesh" /></a>
 <a href="https://github.com/B3onis"><img src="https://avatars.githubusercontent.com/u/362114338?v=4" width="54" height="54" alt="B3onis" title="B3onis" /></a>
 </p>
 <!-- project-contributors:end -->
