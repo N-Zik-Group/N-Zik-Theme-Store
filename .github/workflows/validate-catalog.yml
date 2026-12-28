@@ -1,4 +1,5 @@
 name: Validate catalog
+run-name: ${{ github.event_name == 'pull_request_target' && format('Validate catalog PR {0}', github.event.number) || 'Validate catalog' }}
 on:
   pull_request_target:
     branches: [main]

@@ -175,7 +175,12 @@ function lifecycle({ liveHead = original, decision = 'refused', resetFailure = f
   const missing = () => Object.assign(new Error('Not found'), { status: 404 });
   const github = { rest: {
     checks: { listForRef: async args => ({ data: [{ id: 1, name: 'validate', head_sha: args.ref, status: 'completed', conclusion: 'success', check_suite: { id: 1 } }] }) },
-    actions: { listWorkflowRunsForRepo: async args => ({ data: [{ id: 1, workflow_id: 1, head_sha: args.head_sha, check_suite_id: 1, path: '.github/workflows/validate-catalog.yml', status: 'completed', conclusion: 'success' }] }) },
+    actions: { listWorkflowRunsForRepo: async args => ({ data: [{
+      id: 1, workflow_id: 1, event: 'pull_request_target', head_sha: args.head_sha, check_suite_id: 1,
+      path: '.github/workflows/validate-catalog.yml', status: 'completed', conclusion: 'success',
+      head_branch: current.head.ref, head_repository: current.head.repo, pull_requests: [],
+      display_title: 'Validate catalog PR ' + current.number,
+    }] }) },
     pulls: {
       get: async () => ({ data: snapshot() }),
       update: async args => {
@@ -953,6 +958,89 @@ for (const merged of [false, true]) {
     assert.equal(h.writes.length, 0);
   });
 }
+
+test('only moderation can publish, rerun checks or use cleanup secrets', () => {
+  const [header, jobs] = workflow.replaceAll('\r\n', '\n').split('\njobs:\n');
+  const [labels, moderation] = jobs.split('\n  moderation:\n');
+  assert.match(header, /^permissions: \{\}$/m);
+  assert.match(header, /pull_request_target:\n    branches: \[main\]/);
+  assert.doesNotMatch(labels, /actions: write|contents: write|secrets\./);
+  assert.match(labels, /contents: read/);
+  assert.match(labels, /ref: \$\{\{ github\.event\.pull_request\.base\.sha \}\}/);
+  assert.match(moderation, /actions: write\n      contents: write\n      checks: read\n      statuses: read/);
+  assert.match(moderation, /ref: refs\/heads\/main\n          path: moderation-base/);
+  assert.match(moderation, /working-directory: moderation-base\n        run: python -m pip install -r requirements-validation\.txt/);
+  const validate = fs.readFileSync(path.join(__dirname, '../workflows/validate-catalog.yml'), 'utf8').replaceAll('\r\n', '\n');
+  assert.ok(validate.includes("format('Validate catalog PR {0}', github.event.number)"));
+  assert.match(validate, /pull_request_target:\n    branches: \[main\]/);
+  assert.match(validate, /^permissions:\n  contents: read\njobs:/m);
+  assert.match(validate, /ref: \$\{\{ github\.event\.pull_request\.base\.sha \|\| github\.sha \}\}/);
+  assert.match(validate, /if: github\.event_name == 'pull_request_target'\n        run: python -I -B \.github\/scripts\/validate_pr_catalog\.py/);
+  assert.doesNotMatch(validate, /secrets\.|: write$/m);
+  for (const job of [labels, moderation, validate]) {
+    assert.match(job, /persist-credentials: false/);
+    assert.doesNotMatch(job, /github\.event\.pull_request\.head|github\.head_ref|allow-unsafe-pr-checkout|actions\/cache@/);
+  }
+});
+
+for (const source of ['manual', 'superseded suite', 'missing suite', 'different PR', 'different fork',
+    'different branch', 'mismatched metadata', 'unknown PR', 'latest run missing fork']) {
+  test('an unrelated validation run cannot publish a submission: ' + source, async () => {
+    const h = lifecycle({ decision: 'accepted' });
+    const list = h.github.rest.actions.listWorkflowRunsForRepo;
+    h.github.rest.actions.listWorkflowRunsForRepo = async args => {
+      const { data: [run] } = await list(args);
+      if (source === 'latest run missing fork') return { data: [run, { ...run, id: 2, head_repository: null }] };
+      if (source === 'different PR') return { data: [{ ...run, display_title: 'Validate catalog PR 77' }] };
+      if (source === 'different fork') return { data: [{ ...run, head_repository: { id: 99 } }] };
+      if (source === 'different branch') return { data: [{ ...run, head_branch: 'other' }] };
+      if (source === 'mismatched metadata') return { data: [{ ...run, pull_requests: [
+        { number: 8, head: { sha: original }, base: { ref: 'main' } }
+      ] }] };
+      if (source === 'unknown PR') return { data: [{ ...run, display_title: undefined }] };
+      if (source === 'manual') return { data: [{ ...run, event: 'workflow_dispatch' }] };
+      if (source === 'missing suite') return { data: [{ ...run, check_suite_id: undefined }] };
+      return { data: [run, { ...run, id: run.id + 1, check_suite_id: 2 }] };
+    };
+    if (source === 'missing suite') h.github.rest.checks.listForRef = async args => ({ data: [
+      { id: 1, name: 'validate', head_sha: args.ref, status: 'completed', conclusion: 'success' }
+    ] });
+    await h.run();
+    assert.equal(h.publications.length, 0);
+    assert.equal(h.writes.length, 0);
+    assert.equal(h.comments.length, 0);
+    assert.equal(h.current.state, 'open');
+  });
+}
+
+test('another PR using the same commit cannot obscure the current validation', async () => {
+  const h = lifecycle({ decision: 'accepted' });
+  const list = h.github.rest.actions.listWorkflowRunsForRepo;
+  h.github.rest.actions.listWorkflowRunsForRepo = async args => {
+    const { data: [run] } = await list(args);
+    const current = { ...run, pull_requests: [{ number: 7, head: { sha: original }, base: { ref: 'main' } }] };
+    return { data: [current, { ...run, id: 2, check_suite_id: 2, display_title: 'Validate catalog PR 8', conclusion: 'failure' }] };
+  };
+  const checks = h.github.rest.checks.listForRef;
+  h.github.rest.checks.listForRef = async args => ({ data: [...(await checks(args)).data,
+    { id: 2, name: 'validate', head_sha: args.ref, status: 'completed', conclusion: 'failure', check_suite: { id: 2 } }] });
+  await h.run();
+  assert.equal(h.publications.length, 1);
+  assert.deepEqual(h.failures, []);
+});
+
+test('reapplying acceptance just before saving a waiting theme requires a fresh run', async () => {
+  const h = lifecycle({ decision: 'accepted', publishedCreator: false });
+  h.github.rest.issues.listComments = async () => {
+    h.reapprove();
+    return { data: [] };
+  };
+  await h.run();
+  assert.ok(h.failures.some(message => /acceptance changed/.test(message)));
+  assert.equal(h.comments.length, 0);
+  assert.equal(h.publications.length, 0);
+  assert.equal(h.writes.length, 0);
+});
 
 for (const condition of ['pending', 'missing validation', 'pending status', 'pending workflow']) {
   test(`check gate permits no moderation writes with ${condition}`, async () => {

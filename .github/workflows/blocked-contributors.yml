@@ -9,13 +9,7 @@ on:
         description: 'Retry incomplete submission cleanup (leave empty to initialize labels)'
         required: false
         type: string
-permissions:
-  actions: write
-  contents: write
-  checks: read
-  statuses: read
-  issues: write
-  pull-requests: write
+permissions: {}
 jobs:
   labels:
     if: github.event_name == 'pull_request_target' && contains(fromJSON('["opened", "reopened", "synchronize", "ready_for_review"]'), github.event.action)
@@ -46,6 +40,14 @@ jobs:
       queue: max
     runs-on: ubuntu-latest
     timeout-minutes: 35
+    permissions:
+      # Resume a waiting theme only through its original approved workflow run.
+      actions: write
+      contents: write
+      checks: read
+      statuses: read
+      issues: write
+      pull-requests: write
     steps:
       - if: github.event.action == 'labeled' && github.event.label.name == 'accepted'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -248,25 +250,41 @@ jobs:
             const moderationPath = '.github/workflows/blocked-contributors.yml';
             const validationPath = '.github/workflows/validate-catalog.yml';
             const workflowPath = run => run.path?.split('@')[0];
-            async function headChecks(sha) {
+            async function headChecks(submission) {
+              const sha = submission.head.sha;
+              // Fork runs can lack pull_requests. The trusted validation workflow names the PR itself.
+              const title = `Validate catalog PR ${submission.number}`;
+              const isValidation = run => workflowPath(run ?? {}) === validationPath && run.event === 'pull_request_target';
               const [checks, statuses, runs] = await Promise.all([
                 github.paginate(github.rest.checks.listForRef, { ...context.repo, ref: sha, filter: 'latest', per_page: 100 }),
                 github.paginate(github.rest.repos.listCommitStatusesForRef, { ...context.repo, ref: sha, per_page: 100 }),
                 github.paginate(github.rest.actions.listWorkflowRunsForRepo, { ...context.repo, head_sha: sha, per_page: 100 })
               ]);
               const exactRuns = runs.filter(run => run.head_sha === sha);
+              // GitHub omits pull_requests for forks. Bind the latest run to the trusted
+              // workflow's PR number and still require the exact fork, ref, commit and suite.
+              const candidate = exactRuns.filter(run => isValidation(run) && run.display_title === title)
+                .reduce((latest, run) => !latest || run.id > latest.id ? run : latest, null);
+              function validatesSubmission(run) {
+                if (run !== candidate || !Number.isSafeInteger(submission.head.repo?.id)) return false;
+                if (run.head_branch !== submission.head.ref || run.head_repository?.id !== submission.head.repo.id) return false;
+                return !run.pull_requests?.length || run.pull_requests.some(pr =>
+                  pr.number === submission.number && pr.head?.sha === sha && pr.base?.ref === submission.base.ref);
+              }
               const suites = new Map(exactRuns.map(run => [run.check_suite_id, run]));
               const latest = new Map();
               function keep(key, item) {
                 if (!latest.has(key) || item.id > latest.get(key).id) latest.set(key, item);
               }
               for (const check of checks) {
-                if (check.head_sha !== sha || workflowPath(suites.get(check.check_suite?.id) ?? {}) === moderationPath) continue;
+                const suite = suites.get(check.check_suite?.id);
+                if (check.head_sha !== sha || workflowPath(suite ?? {}) === moderationPath) continue;
+                if (isValidation(suite) && !validatesSubmission(suite)) continue;
                 // CodeFactor is advisory; its service can leave reviews pending indefinitely.
                 // Match its immutable GitHub App ID, never a caller-controlled check name.
                 if (check.app?.id === 25603) continue;
                 // Never exclude another app's check merely because it is named moderation.
-                const owner = suites.get(check.check_suite?.id)?.workflow_id ?? check.app?.id;
+                const owner = suite?.workflow_id ?? check.app?.id;
                 keep(`check:${owner}:${check.name}`, { id: check.id, name: check.name,
                   pending: check.status !== 'completed', success: check.conclusion === 'success',
                   result: check.conclusion ?? check.status, url: check.html_url });
@@ -280,15 +298,18 @@ jobs:
               const latestRuns = new Map();
               for (const run of exactRuns) {
                 if (workflowPath(run) === moderationPath) continue;
+                if (isValidation(run) && !validatesSubmission(run)) continue;
                 const key = `${run.workflow_id}:${run.event}:${run.head_branch}`;
                 if (!latestRuns.has(key) || run.id > latestRuns.get(key).id) latestRuns.set(key, run);
               }
               for (const run of latestRuns.values()) keep(`workflow:${run.workflow_id}:${run.event}:${run.head_branch}`,
                 { id: run.id, name: run.name, pending: run.status !== 'completed',
                   success: run.conclusion === 'success', result: run.conclusion ?? run.status, url: run.html_url });
-              const registered = [...latestRuns.values()].some(run => workflowPath(run) === validationPath)
-                && checks.some(check => check.head_sha === sha && check.name === 'validate'
-                  && workflowPath(suites.get(check.check_suite?.id) ?? {}) === validationPath);
+              const registered = [...latestRuns.values()].some(run =>
+                validatesSubmission(run) &&
+                Number.isSafeInteger(run.check_suite_id) && run.check_suite_id > 0 &&
+                checks.some(check => check.head_sha === sha && check.name === 'validate' &&
+                  check.check_suite?.id === run.check_suite_id));
               const items = [...latest.values()];
               return { failures: items.filter(item => !item.pending && !item.success),
                 pending: !registered || items.some(item => item.pending), registered };
@@ -327,7 +348,7 @@ jobs:
                   core.setFailed('The submission or approval changed while waiting. Review and accept the current revision again.');
                   return null;
                 }
-                const result = await headChecks(live.head.sha);
+                const result = await headChecks(live);
                 // Close the API-read race before reporting a failure or allowing writes.
                 const { data: confirmed } = await github.rest.pulls.get({ ...context.repo, pull_number: pull.number });
                 if (confirmed.head.sha !== live.head.sha || confirmed.head.ref !== live.head.ref ||
@@ -950,7 +971,10 @@ jobs:
                 if (!publishedCreator(candidate, pull.user.id)) {
                   if (!recorded) {
                     const approval = await approvalEvent(pull.number);
-                    if (approval?.event !== 'labeled' || approval.label.name !== 'accepted') return;
+                    if (approval?.id !== gateApproval.id || approval.event !== 'labeled' || approval.label?.name !== 'accepted') {
+                      core.setFailed('The acceptance changed before it could be saved. Review the current submission again.');
+                      return;
+                    }
                     await saveWaiting(pull.number, { runId: context.runId, authorId: pull.user.id,
                       repositoryId: current.head.repo.id, branch: current.head.ref, head: current.head.sha,
                       approvalId: approval.id, invalid: false, resumed: false });
