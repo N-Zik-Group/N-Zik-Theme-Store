@@ -100,11 +100,13 @@ def check_hash(path, expected, limit=CATALOG_LIMIT):
     return content
 
 
-def validate_image(path, expected):
+def validate_image(path, expected, *, check_header=None):
     content = check_hash(path, expected, PREVIEW_LIMIT)
     expected_format = {".jpg": "JPEG", ".png": "PNG", ".webp": "WEBP", ".gif": "GIF"}[path.suffix]
     try:
         with Image.open(io.BytesIO(content), formats=[expected_format]) as image:
+            if check_header is not None:
+                check_header(path, image)
             image.verify()
         with Image.open(io.BytesIO(content), formats=[expected_format]) as image:
             image.load()
@@ -301,9 +303,9 @@ STOCK_PREVIEW_PATHS = {
 }
 
 
-def validate_stock_previews(folder=None):
-    folder = ROOT / "demo" / "stock" if folder is None else Path(folder)
-    path = folder / "index.json"
+def load_stock_index(path):
+    if path.is_symlink():
+        raise ValueError(f"{path}: Stock assets cannot be symlinks")
     index = load_json(path, STOCK_INDEX_LIMIT)
     if not isinstance(index, dict) or set(index) != {"schemaVersion", "previews"}:
         raise ValueError(f"{path}: invalid Stock index fields")
@@ -312,34 +314,59 @@ def validate_stock_previews(folder=None):
     entries = index["previews"]
     if not isinstance(entries, list) or len(entries) != 64:
         raise ValueError(f"{path}: Stock requires exactly 64 previews")
-    paths = set()
-    for entry in entries:
-        if (not isinstance(entry, dict) or not {"path", "role", "sha256"} <= set(entry)
-                or set(entry) - {"path", "role", "sha256", "caption"}):
-            raise ValueError(f"{path}: invalid Stock preview fields")
-        name = entry["path"]
-        if not isinstance(name, str) or name not in STOCK_PREVIEW_PATHS or name in paths:
-            raise ValueError(f"{path}: invalid or duplicate Stock preview path")
-        paths.add(name)
-        scene = name.removeprefix("previews/").rsplit("-", 2)[0]
-        if entry["role"] != PREVIEW_ROLES.get(scene, "other"):
-            raise ValueError(f"{path}: incorrect Stock preview role")
-        if not isinstance(entry["sha256"], str) or re.fullmatch(r"[0-9a-f]{64}", entry["sha256"]) is None:
-            raise ValueError(f"{path}: invalid Stock preview SHA-256")
-        if "caption" in entry and (not isinstance(entry["caption"], str) or len(entry["caption"]) > 160):
-            raise ValueError(f"{path}: invalid Stock preview caption")
-        image_path = folder / name
-        if image_path.is_symlink() or image_path.parent.is_symlink():
-            raise ValueError(f"{image_path}: Stock assets cannot be symlinks")
-        validate_image(image_path, entry["sha256"])
-        with Image.open(image_path, formats=["WEBP"]) as image:
-            if image.size != (862, 1920) or getattr(image, "n_frames", 1) != 1:
-                raise ValueError(f"{image_path}: Stock previews must be static 862x1920 WebP")
-    if paths != STOCK_PREVIEW_PATHS:
-        raise ValueError(f"{path}: incomplete Stock scene matrix")
-    files = {p.relative_to(folder).as_posix() for p in folder.rglob("*") if p.is_file()}
+    return index
+
+
+def stock_preview_path(path, entry):
+    required = {"path", "role", "sha256"}
+    if not isinstance(entry, dict) or set(entry) not in (required, required | {"caption"}):
+        raise ValueError(f"{path}: invalid Stock preview fields")
+    name = entry["path"]
+    if not isinstance(name, str) or name not in STOCK_PREVIEW_PATHS:
+        raise ValueError(f"{path}: invalid Stock preview path")
+    scene = name.removeprefix("previews/").rsplit("-", 2)[0]
+    if entry["role"] != PREVIEW_ROLES.get(scene, "other"):
+        raise ValueError(f"{path}: incorrect Stock preview role")
+    digest = entry["sha256"]
+    if not isinstance(digest, str) or re.fullmatch(r"[0-9a-f]{64}", digest) is None:
+        raise ValueError(f"{path}: invalid Stock preview SHA-256")
+    caption = entry.get("caption", "")
+    if not isinstance(caption, str) or len(caption) > 160:
+        raise ValueError(f"{path}: invalid Stock preview caption")
+    return name
+
+
+def check_stock_header(path, image):
+    if image.size != (862, 1920) or getattr(image, "n_frames", 1) != 1:
+        raise ValueError(f"{path}: Stock previews must be static 862x1920 WebP")
+
+
+def validate_stock_assets(folder, entries):
+    files = {p.relative_to(folder).as_posix() for p in folder.rglob("*") if p.is_file() or p.is_symlink()}
     if files != {"index.json", *STOCK_PREVIEW_PATHS}:
         raise ValueError(f"{folder}: unexpected Stock assets")
+    for entry in entries:
+        image_path = folder / entry["path"]
+        if image_path.is_symlink():
+            raise ValueError(f"{image_path}: Stock assets cannot be symlinks")
+        validate_image(image_path, entry["sha256"], check_header=check_stock_header)
+
+
+def validate_stock_previews(folder=None):
+    folder = ROOT / "demo" / "stock" if folder is None else Path(folder)
+    if folder.is_symlink() or (folder / "previews").is_symlink():
+        raise ValueError(f"{folder}: Stock assets cannot be symlinks")
+    path = folder / "index.json"
+    index = load_stock_index(path)
+    paths = set()
+    for entry in index["previews"]:
+        name = stock_preview_path(path, entry)
+        if name in paths:
+            raise ValueError(f"{path}: duplicate Stock preview path")
+        paths.add(name)
+    if paths != STOCK_PREVIEW_PATHS:
+        raise ValueError(f"{path}: incomplete Stock scene matrix")
+    validate_stock_assets(folder, index["previews"])
     return index
 
 

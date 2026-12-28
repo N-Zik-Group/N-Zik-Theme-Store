@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 
 from PIL import Image
 
@@ -34,8 +35,21 @@ class StockPreviewTests(unittest.TestCase):
     def write_index(self):
         (self.folder / "index.json").write_text(json.dumps(self.index), encoding="utf-8")
 
+    def replace_first_image(self, content):
+        entry = self.index["previews"][0]
+        (self.folder / entry["path"]).write_bytes(content)
+        entry["sha256"] = hashlib.sha256(content).hexdigest()
+        self.write_index()
+
     def test_complete_stock_gallery(self):
-        self.assertEqual(catalog.validate_stock_previews(self.folder), self.index)
+        open_image = Image.open
+
+        def open_verified_bytes(source, **options):
+            self.assertIsInstance(source, io.BytesIO)
+            return open_image(source, **options)
+
+        with patch.object(Image, "open", open_verified_bytes):
+            self.assertEqual(catalog.validate_stock_previews(self.folder), self.index)
 
     def test_rejects_bad_contracts(self):
         original = copy.deepcopy(self.index)
@@ -48,6 +62,8 @@ class StockPreviewTests(unittest.TestCase):
             lambda d: d["previews"][0].update(role="player"),
             lambda d: d["previews"][0].update(sha256="A" * 64),
             lambda d: d["previews"][0].update(caption="x" * 161),
+            lambda d: d["previews"][0].update(caption=None),
+            lambda d: d["previews"][0].pop("sha256"),
             lambda d: d["previews"][0].update(extra=True),
         ]
         for mutate in cases:
@@ -66,12 +82,39 @@ class StockPreviewTests(unittest.TestCase):
     def test_rejects_wrong_size_even_with_matching_hash(self):
         content = io.BytesIO()
         Image.new("RGB", (8, 8)).save(content, "WEBP")
-        entry = self.index["previews"][0]
-        (self.folder / entry["path"]).write_bytes(content.getvalue())
-        entry["sha256"] = hashlib.sha256(content.getvalue()).hexdigest()
-        self.write_index()
+        self.replace_first_image(content.getvalue())
         with self.assertRaisesRegex(ValueError, "862x1920"):
             catalog.validate_stock_previews(self.folder)
+
+    def test_rejects_animation_even_with_matching_hash_and_size(self):
+        content = io.BytesIO()
+        first = Image.new("RGB", (862, 1920), "purple")
+        second = Image.new("RGB", first.size, "green")
+        first.save(content, "WEBP", save_all=True, append_images=[second], duration=100)
+        self.replace_first_image(content.getvalue())
+        with self.assertRaisesRegex(ValueError, "static"):
+            catalog.validate_stock_previews(self.folder)
+
+    def test_rejects_invalid_or_oversized_images_even_with_matching_hash(self):
+        self.replace_first_image(b"invalid")
+        with self.assertRaisesRegex(ValueError, "invalid WEBP"):
+            catalog.validate_stock_previews(self.folder)
+        self.replace_first_image(self.content.ljust(catalog.PREVIEW_LIMIT + 1))
+        with self.assertRaisesRegex(ValueError, "exceeds"):
+            catalog.validate_stock_previews(self.folder)
+
+    def test_rejects_symlinks_in_stock_paths(self):
+        for name in ("index.json", "previews", self.index["previews"][0]["path"]):
+            with self.subTest(path=name), patch.object(Path, "is_symlink", lambda path: path == self.folder / name):
+                with self.assertRaisesRegex(ValueError, "symlink"):
+                    catalog.validate_stock_previews(self.folder)
+
+    def test_rejects_missing_asset_before_decoding(self):
+        (self.folder / self.index["previews"][-1]["path"]).unlink()
+        with patch.object(Image, "open") as opener:
+            with self.assertRaisesRegex(ValueError, "unexpected Stock assets"):
+                catalog.validate_stock_previews(self.folder)
+            opener.assert_not_called()
 
     def test_rejects_extra_assets(self):
         (self.folder / "appearance.json").write_text("{}")
