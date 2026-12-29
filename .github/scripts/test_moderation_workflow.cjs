@@ -1231,6 +1231,58 @@ for (const race of ['head', 'approval', 'labels']) {
   });
 }
 
+for (const change of ['new commit', 'replacement approval']) {
+  test('the final validation read rejects a ' + change + ' even when checks pass', async () => {
+    const h = lifecycle({ decision: 'accepted' });
+    const list = h.github.rest.checks.listForRef;
+    let reads = 0;
+    h.github.rest.checks.listForRef = async args => {
+      const result = await list(args);
+      if (++reads === 2) {
+        if (change === 'new commit') h.push(concurrent);
+        else h.reapprove();
+      }
+      return result;
+    };
+    await h.run();
+    assert.equal(reads, 2);
+    assert.ok(h.failures.some(message => /changed while checking/.test(message)));
+    assert.deepEqual(h.publications, []);
+    assert.deepEqual(h.writes, []);
+    assert.equal(h.current.state, 'open');
+    assert.equal(h.head(), change === 'new commit' ? concurrent : original);
+  });
+}
+
+for (const change of ['withdrawn approval', 'revoked permission']) {
+  test('publication rejects a ' + change + ' during the final main read', async () => {
+    const h = lifecycle({ decision: 'accepted' });
+    const get = h.github.rest.git.getRef;
+    let reads = 0;
+    h.github.rest.git.getRef = async args => {
+      const result = await get(args);
+      if (args.ref === 'heads/main' && ++reads === 2) {
+        if (change === 'withdrawn approval') {
+          h.labels.delete('accepted');
+          h.github.rest.issues.listEvents = async () => ({ data: [
+            labelEvent('accepted', 900), { ...labelEvent('accepted', 901), event: 'unlabeled' },
+          ] });
+        } else {
+          h.github.rest.repos.getCollaboratorPermissionLevel = async () =>
+            ({ data: { permission: 'read', user: moderator } });
+        }
+      }
+      return result;
+    };
+    await h.run();
+    assert.equal(reads, 2);
+    assert.ok(h.failures.some(message => /changed before publication/.test(message)));
+    assert.deepEqual(h.publications, []);
+    assert.deepEqual(h.writes, []);
+    assert.equal(h.current.state, 'open');
+  });
+}
+
 test('check gate rechecks all checks immediately before publication', async () => {
   const h = lifecycle({ decision: 'accepted' });
   const list = h.github.rest.repos.listCommitStatusesForRef;

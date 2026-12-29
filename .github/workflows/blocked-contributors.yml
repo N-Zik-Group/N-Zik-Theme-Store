@@ -1080,6 +1080,10 @@ jobs:
               }
               const token = process.env.THEME_STORE_MERGE_TOKEN;
               if (!token) throw new Error('The GitHub workflow token is missing.');
+              if (!await verifyAcceptance()) {
+                core.setFailed('The approval or maintainer permissions changed before publication.');
+                return;
+              }
               const published = candidate.publishValidatedMerge(`Merge Theme Store submission #${pull.number}`, token);
               const { data: confirmation } = await github.rest.pulls.get({ ...context.repo, pull_number: pull.number });
               await finishPublication(confirmation, published);

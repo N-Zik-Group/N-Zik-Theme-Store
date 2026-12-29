@@ -95,7 +95,12 @@ Run `uv run --no-project --with-requirements requirements-validation.txt python 
 
 Submissions use `in review`, `accepted`, `merged`, `refused` or `ban`. Refusals and bans require exactly one `reason:` label. Each decision and reason must come from a GitHub account with write, maintain or admin access. The bot checks account IDs and label history again before acting. If an approval is withdrawn or the submitted commit changes, review the current revision and reapply `accepted`. Catalog reports are tagged `report` and assigned to a maintainer.
 
-Catalog validation and moderation use `pull_request_target` on `main` to keep fork code out of the trusted workflows. Validation reads only catalog data from the merge candidate. Moderation verifies the fork, approved commit, current base, checks and label history before publishing the validated tree. Roadmap updates run separately every 15 minutes for pull requests and immediately for issues.
+Two individual CodeFactor exceptions cover the `pull_request_target` declarations on `main`. Both workflows stay in the scan and the rule remains enabled.
+
+- [Blocked contributors, line 3](.github/workflows/blocked-contributors.yml#L3) handles labels immediately. Classification uses the trusted event commit. Only moderation can publish, using validators from `main`. It rechecks the fork, approved commit, current base, check results, maintainer permissions and label history. A changed submission needs fresh approval.
+- [Validate catalog, line 4](.github/workflows/validate-catalog.yml#L4) runs with read-only access. It checks out the trusted base without persisting credentials, uses current `main` on a retry and reads only catalog data from the merge candidate. It never runs code from the fork.
+
+Roadmap updates run separately every 15 minutes for pull requests and immediately for issues.
 
 If fork cleanup fails after publication, the theme remains published and the pull request keeps `merged` plus `cleanup pending`. The bot records the approved commit and preserves newer branch work. Restore fork access, then rerun the approval job or run **Blocked contributors** manually with the pull request number. A successful retry removes `cleanup pending`. For older merged submissions without a cleanup record, the bot uses the approved head preserved in the merge commit. If that evidence is unavailable, it preserves the branch and reports the incomplete cleanup.
 
