@@ -1,5 +1,4 @@
 import hashlib
-import io
 import json
 import shutil
 import tempfile
@@ -7,8 +6,8 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
+import pyvips
 from jsonschema import Draft202012Validator
-from PIL import Image
 
 import validate_catalog as catalog
 
@@ -18,9 +17,8 @@ MINIMAL_THEME_ID = "791a6aa9-72e1-43eb-997a-7d3ce3130d1f"
 class CatalogValidationTest(unittest.TestCase):
     @staticmethod
     def image_bytes(image_format):
-        buffer = io.BytesIO()
-        Image.new("RGB", (8, 8), "purple").save(buffer, image_format)
-        return buffer.getvalue()
+        image = pyvips.Image.black(8, 8, bands=3).copy(interpretation="srgb")
+        return image.write_to_buffer(f".{image_format.lower()}")
 
     def setUp(self):
         self.temporary = tempfile.TemporaryDirectory()
@@ -610,8 +608,10 @@ class CatalogValidationTest(unittest.TestCase):
         for suffix, image_format in {".jpg": "JPEG", ".png": "PNG", ".webp": "WEBP", ".gif": "GIF"}.items():
             path = self.folder / f"preview{suffix}"
             with self.subTest(suffix=suffix):
+                valid = self.image_bytes(image_format)
                 for content, expected_to_decode in (
-                    (self.image_bytes(image_format), True),
+                    (valid, True),
+                    (valid[:-1], False),
                     (self.image_bytes("JPEG" if suffix == ".png" else "PNG"), False),
                     (b"x", False),
                 ):

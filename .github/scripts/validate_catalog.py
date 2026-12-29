@@ -1,20 +1,32 @@
 import hashlib
-import io
 import json
 import re
 import unicodedata
 from decimal import Decimal
 from pathlib import Path
 
+import pyvips
 from jsonschema import Draft202012Validator, ValidationError, validators
-from PIL import Image
 
 
+pyvips.concurrency_set(1)
+pyvips.cache_set_max(0)
 ROOT = Path(__file__).resolve().parents[2]
 CATALOG = ROOT / "catalog"
 CATALOG_LIMIT = 512 * 1024
 THEME_DOCUMENT_LIMIT = 128 * 1024
 PREVIEW_LIMIT = 4 * 1024 * 1024
+IMAGE_EDGE_LIMIT = 16_384
+IMAGE_FRAME_LIMIT = 256
+IMAGE_PIXEL_LIMIT = 64_000_000
+IMAGE_LOADERS = {
+    ".jpg": ("JPEG", pyvips.Image.jpegload_buffer),
+    ".png": ("PNG", pyvips.Image.pngload_buffer),
+    ".gif": ("GIF", pyvips.Image.gifload_buffer),
+    ".webp": ("WEBP", pyvips.Image.webpload_buffer),
+}
+# The PNG and GIF decoders can return every pixel despite a missing trailer.
+IMAGE_TRAILERS = {"PNG": b"\x00\x00\x00\x00IEND\xaeB\x60\x82", "GIF": b"\x3b"}
 CATALOG_SNAPSHOT_LIMIT = 16 * 1024 * 1024
 DEMO_INDEX_LIMIT = 8 * 1024
 STOCK_INDEX_LIMIT = 64 * 1024
@@ -100,17 +112,29 @@ def check_hash(path, expected, limit=CATALOG_LIMIT):
     return content
 
 
-def validate_image(path, expected, *, check_header=None):
-    content = check_hash(path, expected, PREVIEW_LIMIT)
-    expected_format = {".jpg": "JPEG", ".png": "PNG", ".webp": "WEBP", ".gif": "GIF"}[path.suffix]
+def validate_image(path, expected, *, check_header=None, limit=PREVIEW_LIMIT):
+    content = check_hash(path, expected, limit)
+    if path.suffix not in IMAGE_LOADERS:
+        raise ValueError(f"{path}: unsupported image extension")
+    expected_format, load = IMAGE_LOADERS[path.suffix]
+    if not content.endswith(IMAGE_TRAILERS.get(expected_format, b"")):
+        raise ValueError(f"{path}: invalid {expected_format} image trailer")
+    options = {"access": "sequential", "fail_on": "warning"}
     try:
-        with Image.open(io.BytesIO(content), formats=[expected_format]) as image:
-            if check_header is not None:
-                check_header(path, image)
-            image.verify()
-        with Image.open(io.BytesIO(content), formats=[expected_format]) as image:
-            image.load()
-    except (OSError, SyntaxError, Image.DecompressionBombError) as error:
+        image = load(content, **options)
+        width, height, frames = image.width, image.height, image.get_n_pages()
+        if check_header is not None:
+            check_header(path, image)
+        if (not 0 < width <= IMAGE_EDGE_LIMIT or not 0 < height <= IMAGE_EDGE_LIMIT
+                or not 0 < frames <= IMAGE_FRAME_LIMIT or width * height * frames > IMAGE_PIXEL_LIMIT):
+            raise ValueError(f"{path}: {expected_format} image exceeds decoding limits")
+        if frames > 1:
+            image = load(content, n=frames, **options)
+            if image.width != width or image.height != height * frames:
+                raise ValueError(f"{path}: invalid {expected_format} frame dimensions")
+        # libvips loads lazily. Consume every scanline without keeping a full pixel buffer.
+        image.avg()
+    except pyvips.Error as error:
         raise ValueError(f"{path}: invalid {expected_format} image") from error
 
 
@@ -287,7 +311,10 @@ def validate_demo_assets():
             path = demo / entry["name"]
             if not 0 < path.stat().st_size <= 512 * 1024:
                 raise ValueError(f"{path}: demo asset exceeds 512 KiB or is empty")
-            check_hash(path, entry["sha256"])
+            if path.suffix == ".mp3":
+                check_hash(path, entry["sha256"])
+            else:
+                validate_image(path, entry["sha256"], limit=CATALOG_LIMIT)
 
     base = load_demo_index(demo / "index.json", ("assets",))
     visuals = load_demo_index(demo / "visuals.json", ("covers", "banners"))
@@ -337,7 +364,8 @@ def stock_preview_path(path, entry):
 
 
 def check_stock_header(path, image):
-    if image.size != (862, 1920) or getattr(image, "n_frames", 1) != 1:
+    # A WebP animation can have only one frame and still carry loop metadata.
+    if (image.width, image.height) != (862, 1920) or image.get_n_pages() != 1 or image.get_typeof("loop"):
         raise ValueError(f"{path}: Stock previews must be static 862x1920 WebP")
 
 
@@ -370,7 +398,7 @@ def validate_stock_previews(folder=None):
     return index
 
 
-def validate_theme_index(index_path, version, appearance_validators, verified_ids, creator_ids):
+def validate_theme_index(index_path, version, appearance_validators, verified_ids, creator_ids, checked=None):
     catalog = validate_json(index_path, load_schema("catalog", version))
     manifest_validator = load_schema("theme", version)
     theme_ids = set()
@@ -395,7 +423,28 @@ def validate_theme_index(index_path, version, appearance_validators, verified_id
         if (manifest["themeId"], manifest["revision"]) != (theme_id, revision):
             raise ValueError(f"{folder}: manifest ID or revision differs from the catalog")
     validate_snapshot(index_path, manifest_paths)
+    if checked is not None:
+        checked.update(manifest_paths)
     return theme_ids
+
+
+def validate_historical_previews(themes, checked):
+    for manifest in themes.glob("*/*/manifest.json"):
+        if manifest in checked:
+            continue
+        folder = manifest.parent
+        if any(path.is_symlink() for path in (folder.parent, folder, manifest, folder / "previews")):
+            raise ValueError(f"{manifest}: historical previews cannot use symlinks")
+        # Only read files enumerated inside this revision, never a path supplied by a manifest.
+        files = {path.relative_to(folder).as_posix(): path for path in folder.glob("previews/*")
+                 if path.suffix in IMAGE_LOADERS}
+        for preview in load_json(manifest)["previews"]:
+            image = files.pop(preview["path"], None)
+            if image is None or image.is_symlink() or not image.is_file():
+                raise ValueError(f"{manifest}: invalid or duplicate historical preview path")
+            validate_image(image, preview["sha256"])
+        if files:
+            raise ValueError(f"{manifest}: unlisted historical preview")
 
 
 def main():
@@ -430,9 +479,11 @@ def main():
     validate_reviews(example, reviews_validator)
 
     themes = CATALOG / "themes"
-    legacy_theme_ids = validate_theme_index(themes / "index.json", 1, appearance_validators, verified_ids, creator_ids)
-    current_theme_ids = validate_theme_index(themes / "index-v2.json", 2, appearance_validators, verified_ids, creator_ids)
-    v3_theme_ids = validate_theme_index(themes / "index-v3.json", 3, appearance_validators, verified_ids, creator_ids)
+    checked = set()
+    legacy_theme_ids = validate_theme_index(themes / "index.json", 1, appearance_validators, verified_ids, creator_ids, checked)
+    current_theme_ids = validate_theme_index(themes / "index-v2.json", 2, appearance_validators, verified_ids, creator_ids, checked)
+    v3_theme_ids = validate_theme_index(themes / "index-v3.json", 3, appearance_validators, verified_ids, creator_ids, checked)
+    validate_historical_previews(themes, checked)
 
     for reviews in (CATALOG / "themes").glob("*/*/reviews.json"):
         if not (reviews.parent / "manifest.json").is_file():

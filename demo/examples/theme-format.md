@@ -23,6 +23,11 @@ creator image. Files must not be empty. The index and current manifests must als
 fit together in the 16 MiB Android catalog snapshot, including JSON string escaping.
 The catalog validator enforces these limits before publication.
 
+The validator decodes the exact bytes covered by the SHA-256 digest using the
+format declared by the extension. Each image is limited to 16,384 pixels per
+side, 256 frames and 64 million pixels across all frames. Stock previews must
+be static WebP images measuring 862 x 1920 pixels.
+
 Text length limits count Unicode code points, including one for a supplementary
 character such as an emoji. GitHub IDs fit a positive signed 64-bit integer;
 revision and Android version codes fit a positive signed 32-bit integer.

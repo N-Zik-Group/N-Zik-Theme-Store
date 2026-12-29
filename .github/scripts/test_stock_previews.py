@@ -1,13 +1,12 @@
 import copy
 import hashlib
-import io
 import json
-from pathlib import Path
 import tempfile
 import unittest
-from unittest.mock import patch
+from pathlib import Path
+from unittest.mock import Mock, patch
 
-from PIL import Image
+import pyvips
 
 import validate_catalog as catalog
 
@@ -15,9 +14,8 @@ import validate_catalog as catalog
 class StockPreviewTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        image = io.BytesIO()
-        Image.new("RGB", (862, 1920), "purple").save(image, "WEBP")
-        cls.content = image.getvalue()
+        cls.image = pyvips.Image.black(862, 1920, bands=3).copy(interpretation="srgb")
+        cls.content = cls.image.webpsave_buffer()
 
     def setUp(self):
         temporary = tempfile.TemporaryDirectory()
@@ -42,14 +40,13 @@ class StockPreviewTests(unittest.TestCase):
         self.write_index()
 
     def test_complete_stock_gallery(self):
-        open_image = Image.open
-
-        def open_verified_bytes(source, **options):
-            self.assertIsInstance(source, io.BytesIO)
-            return open_image(source, **options)
-
-        with patch.object(Image, "open", open_verified_bytes):
+        opener = Mock(wraps=pyvips.Image.webpload_buffer)
+        with patch.dict(catalog.IMAGE_LOADERS, {".webp": ("WEBP", opener)}):
             self.assertEqual(catalog.validate_stock_previews(self.folder), self.index)
+        self.assertEqual(opener.call_count, 64)
+        for call in opener.call_args_list:
+            self.assertIsInstance(call.args[0], bytes)
+            self.assertEqual(call.args[0], self.content)
 
     def test_rejects_bad_contracts(self):
         original = copy.deepcopy(self.index)
@@ -80,20 +77,22 @@ class StockPreviewTests(unittest.TestCase):
             catalog.validate_stock_previews(self.folder)
 
     def test_rejects_wrong_size_even_with_matching_hash(self):
-        content = io.BytesIO()
-        Image.new("RGB", (8, 8)).save(content, "WEBP")
-        self.replace_first_image(content.getvalue())
+        self.replace_first_image(self.image.crop(0, 0, 8, 8).webpsave_buffer())
         with self.assertRaisesRegex(ValueError, "862x1920"):
             catalog.validate_stock_previews(self.folder)
 
     def test_rejects_animation_even_with_matching_hash_and_size(self):
-        content = io.BytesIO()
-        first = Image.new("RGB", (862, 1920), "purple")
-        second = Image.new("RGB", first.size, "green")
-        first.save(content, "WEBP", save_all=True, append_images=[second], duration=100)
-        self.replace_first_image(content.getvalue())
-        with self.assertRaisesRegex(ValueError, "static"):
-            catalog.validate_stock_previews(self.folder)
+        frames = self.image.join(self.image.invert(), "vertical")
+        animation = frames.webpsave_buffer(page_height=self.image.height, keep="none")
+        # Keep the WebP animation header and only the first frame in the RIFF container.
+        end = animation.rindex(b"ANMF")
+        single = animation[:4] + (end - 8).to_bytes(4, "little") + animation[8:end]
+        self.assertEqual(pyvips.Image.webpload_buffer(single).get_n_pages(), 1)
+        for content in (animation, single):
+            with self.subTest(length=len(content)):
+                self.replace_first_image(content)
+                with self.assertRaisesRegex(ValueError, "static"):
+                    catalog.validate_stock_previews(self.folder)
 
     def test_rejects_invalid_or_oversized_images_even_with_matching_hash(self):
         self.replace_first_image(b"invalid")
@@ -111,7 +110,7 @@ class StockPreviewTests(unittest.TestCase):
 
     def test_rejects_missing_asset_before_decoding(self):
         (self.folder / self.index["previews"][-1]["path"]).unlink()
-        with patch.object(Image, "open") as opener:
+        with patch.object(catalog, "validate_image") as opener:
             with self.assertRaisesRegex(ValueError, "unexpected Stock assets"):
                 catalog.validate_stock_previews(self.folder)
             opener.assert_not_called()
