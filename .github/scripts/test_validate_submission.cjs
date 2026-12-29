@@ -294,13 +294,13 @@ test('trusted checkout validates merged data for the exact approved PR head', t 
   run('config', 'core.filemode', 'false');
   run('remote', 'add', 'origin', '.');
   fs.mkdirSync(path.join(root, '.github', 'scripts'), { recursive: true });
-  fs.mkdirSync(path.join(root, 'catalog'));
+  fs.mkdirSync(path.join(root, 'catalog', 'themes'), { recursive: true });
   fs.writeFileSync(path.join(root, '.github', 'scripts', 'validate_catalog.py'),
-    'from pathlib import Path\nassert Path("catalog/submission.json").read_bytes() == b\'{"expected":true}\'\n');
+    'from pathlib import Path\nassert Path("catalog/themes/submission.json").read_bytes() == b\'{"expected":true}\'\n');
   run('add', '.');
   run('commit', '-qm', 'Trusted validator');
   const base = run('rev-parse', 'HEAD');
-  fs.writeFileSync(path.join(root, 'catalog', 'submission.json'), '{"expected":true}');
+  fs.writeFileSync(path.join(root, 'catalog', 'themes', 'submission.json'), '{"expected":true}');
   run('add', '.');
   run('commit', '-qm', 'Submit catalog data');
   const head = run('rev-parse', 'HEAD');
@@ -309,7 +309,7 @@ test('trusted checkout validates merged data for the exact approved PR head', t 
   const pr = { number: 4, base: { sha: base }, head: { sha: head } };
   assert.throws(() => trustedCandidate(root, { ...pr, head: { sha: base } }), /changed after approval/);
   const candidate = trustedCandidate(root, pr);
-  assert.deepEqual(candidate.changes, [file('catalog/submission.json')]);
+  assert.deepEqual(candidate.changes, [file('catalog/themes/submission.json')]);
   assert.doesNotThrow(() => candidate.validateMerged());
   assert.equal(run('rev-parse', 'HEAD'), base);
 
@@ -323,12 +323,17 @@ test('trusted checkout validates merged data for the exact approved PR head', t 
   const latestBase = run('rev-parse', 'HEAD');
   assert.throws(() => trustedCandidate(root, pr), /Main changed/);
   const queued = trustedCandidate(root, { ...pr, base: { sha: latestBase } });
-  assert.deepEqual(queued.changes, [file('catalog/submission.json')]);
+  assert.deepEqual(queued.changes, [file('catalog/themes/submission.json')]);
   assert.doesNotThrow(() => queued.validateMerged());
   assert.equal(run('rev-parse', 'HEAD'), latestBase);
   run('update-ref', 'refs/heads/main', latestBase);
   assert.throws(() => trustedCandidate(root, { ...pr, base: { sha: latestBase } })
     .publishValidatedMerge('Unvalidated merge'), /must pass/);
+
+  run('update-ref', 'refs/pull/4/head', latestBase);
+  assert.throws(() => queued.publishValidatedMerge('Changed fork revision'), /changed after approval/);
+  assert.equal(run('rev-parse', 'refs/heads/main'), latestBase);
+  run('update-ref', 'refs/pull/4/head', head);
 
   const tree = run('rev-parse', 'HEAD^{tree}');
   const racingCommit = run('commit-tree', tree, '-p', latestBase, '-m', 'Independent publication');
@@ -344,6 +349,17 @@ test('trusted checkout validates merged data for the exact approved PR head', t 
   assert.equal(run('rev-parse', 'refs/heads/main'), merged);
   assert.equal(run('rev-parse', merged + '^1'), racingCommit);
   assert.equal(run('rev-parse', merged + '^2'), head);
+
+  run('reset', '--hard', racingCommit);
+  fs.appendFileSync(validator, 'raise RuntimeError("untrusted")\n');
+  run('add', '.');
+  run('commit', '-qm', 'Untrusted validator change');
+  const untrusted = run('rev-parse', 'HEAD');
+  run('update-ref', 'refs/pull/4/head', untrusted);
+  run('checkout', '--detach', '-q', racingCommit);
+  assert.throws(() => trustedCandidate(root, {
+    number: 4, base: { sha: racingCommit }, head: { sha: untrusted },
+  }), /Unexpected change type or file path/);
 });
 
 test('a repaired V2 index publishes a gallery above the V1 file limit without writing main workflows into the fork', t => {
@@ -397,6 +413,9 @@ test('a repaired V2 index publishes a gallery above the V1 file limit without wr
   assert.equal(candidate.mergeTree(), null);
   assert.throws(() => candidate.validateRepairedIndex(index(['submission']), currentThemeIndex));
   assert.throws(() => candidate.publishValidatedMerge('Invalid repair'), /must pass/);
+  candidate.validateRepairedIndex(index(['main', 'submission']), currentThemeIndex);
+  assert.throws(() => candidate.validateRepairedIndexes(new Map()), /Index repair requires/);
+  assert.throws(() => candidate.publishValidatedMerge('Discarded validation'), /must pass/);
   candidate.validateRepairedIndex(index(['main', 'submission']), currentThemeIndex);
   const merged = candidate.publishValidatedMerge('Validated index repair');
   assert.equal(git('rev-parse', merged + '^1'), base);

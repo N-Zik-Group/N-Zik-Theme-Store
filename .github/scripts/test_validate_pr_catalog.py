@@ -3,6 +3,7 @@ from pathlib import Path
 import subprocess
 import tempfile
 import unittest
+from unittest.mock import patch
 
 
 spec = importlib.util.spec_from_file_location("validate_pr_catalog", Path(__file__).with_name("validate_pr_catalog.py"))
@@ -102,6 +103,80 @@ class TrustedPullRequestCatalogTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary:
             with self.assertRaisesRegex(ValueError, "regular catalog data"):
                 validation.materialize(self.root, validation.candidate_tree(self.root, pull), Path(temporary))
+
+    def test_event_requires_the_exact_main_repository_revision_and_pull(self):
+        repository = "N-Zik-Group/N-Zik-Theme-Store"
+        origin = {"full_name": repository, "id": 123}
+        base = {"repo": origin, "ref": "main", "sha": self.base}
+        pull = {"number": 4, "base": base, "head": {"repo": {"id": 124}}}
+        event = {"number": 4, "repository": origin, "pull_request": pull}
+        self.assertEqual(validation.event_pull(event, repository, self.base), pull)
+        for override in ({"number": 5}, {"base": {**base, "ref": "other"}},
+                         {"base": {**base, "repo": {**origin, "id": 999}}},
+                         {"base": {**base, "sha": "a" * 40}}, {"head": {"repo": {"id": 0}}}):
+            with self.subTest(override=override), self.assertRaisesRegex(ValueError, "trusted base"):
+                validation.event_pull({**event, "pull_request": {**pull, **override}}, repository, self.base)
+        with self.assertRaisesRegex(ValueError, "trusted base"):
+            validation.event_pull(event, "other/fork", self.base)
+
+    def test_the_validated_pair_must_still_be_current(self):
+        self.put("catalog/themes/value.json", "new")
+        head = self.commit("Submission")
+        pull = self.pull(head)
+        self.git("update-ref", "refs/heads/main", self.base)
+        validation.verify_live_refs(self.root, pull)
+        for ref, revision in (("refs/heads/main", head), ("refs/pull/4/head", self.base)):
+            with self.subTest(ref=ref):
+                previous = self.git("rev-parse", ref)
+                self.git("update-ref", ref, revision)
+                with self.assertRaisesRegex(ValueError, "changed during validation"):
+                    validation.verify_live_refs(self.root, pull)
+                self.git("update-ref", ref, previous)
+
+    def advanced_main(self):
+        repository = "N-Zik-Group/N-Zik-Theme-Store"
+        origin = {"full_name": repository, "id": 123}
+        self.put("catalog/themes/value.json", "new")
+        (self.root / "catalog/creators/deleted.json").unlink()
+        self.put("sitecustomize.py", "raise RuntimeError('untrusted')")
+        pull = self.pull(self.commit("Pinned submission"))
+        pull["base"].update(repo=origin, ref="main")
+        pull["head"]["repo"] = {"id": 124}
+        self.put("catalog/creators/main.json", "new on main")
+        script = self.root / ".github/scripts/validate_catalog.py"
+        with script.open("a", encoding="utf-8") as output:
+            output.write('\nassert Path("catalog/creators/main.json").read_text() == "new on main"\n')
+        self.git("update-ref", "refs/heads/main", self.commit("Advance trusted main"))
+        return {"number": 4, "repository": origin, "pull_request": pull}, repository
+
+    def test_retry_uses_the_current_trusted_checkout_and_original_head_only(self):
+        event, repository = self.advanced_main()
+        with self.assertRaisesRegex(ValueError, "changed during validation"):
+            validation.validate_event(self.root, event, repository, self.base, 1)
+        validation.validate_event(self.root, event, repository, self.base, 2)
+        self.assertEqual(event["pull_request"]["base"]["sha"], self.base)
+        self.assertEqual(self.git("rev-parse", "HEAD"), self.git("rev-parse", "refs/heads/main"))
+        with self.assertRaisesRegex(ValueError, "trusted base"):
+            validation.validate_event(self.root, event, repository, self.git("rev-parse", "HEAD"), 2)
+        self.git("update-ref", "refs/pull/4/head", self.base)
+        with self.assertRaisesRegex(ValueError, "changed during validation"):
+            validation.validate_event(self.root, event, repository, self.base, 2)
+
+    def test_retry_rejects_movement_during_validation(self):
+        event, repository = self.advanced_main()
+        materialize = validation.materialize
+        for ref in ("refs/heads/main", "refs/pull/4/head"):
+            with self.subTest(ref=ref):
+                original = self.git("rev-parse", ref)
+
+                def change_ref(*args):
+                    materialize(*args)
+                    self.git("update-ref", ref, self.base)
+
+                with patch.object(validation, "materialize", side_effect=change_ref):
+                    with self.assertRaisesRegex(ValueError, "changed during validation"):
+                        validation.validate_event(self.root, event, repository, self.base, 2)
+                self.git("update-ref", ref, original)
 
     def test_conflicting_merge_fails(self):
         self.put("catalog/themes/value.json", "fork")

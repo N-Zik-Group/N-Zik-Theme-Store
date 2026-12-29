@@ -25,6 +25,30 @@ def revision(root, *args):
     return git(root, *args).decode("ascii").strip()
 
 
+def event_pull(event, repository, revision_sha):
+    pull = event["pull_request"]
+    base = pull["base"]
+    number = event["number"]
+    if (repository != "N-Zik-Group/N-Zik-Theme-Store"
+            or event["repository"]["full_name"] != repository
+            or base["repo"]["full_name"] != repository
+            or base["repo"]["id"] != event["repository"]["id"]
+            or base["ref"] != "main" or base["sha"] != revision_sha
+            or type(number) is not int or number <= 0 or pull["number"] != number
+            or type(pull["head"]["repo"]["id"]) is not int or pull["head"]["repo"]["id"] <= 0):
+        raise ValueError("Unexpected pull request or trusted base revision")
+    return pull
+
+
+def verify_live_refs(root, pull):
+    expected = {"refs/heads/main": pull["base"]["sha"],
+                f"refs/pull/{pull['number']}/head": pull["head"]["sha"]}
+    output = revision(root, "ls-remote", "--refs", "origin", *expected)
+    observed = {ref: sha for sha, ref in (line.split("\t") for line in output.splitlines())}
+    if observed != expected:
+        raise ValueError("Main or the pull request changed during validation")
+
+
 def candidate_tree(root, pull):
     number = pull["number"]
     base, head = pull["base"]["sha"], pull["head"]["sha"]
@@ -88,8 +112,20 @@ def validate_pull_request(root, pull):
                        cwd=destination, check=True)
 
 
+def validate_event(root, event, repository, revision_sha, attempt):
+    submission = event_pull(event, repository, revision_sha)
+    if attempt > 1:
+        # Reruns retain the original event and GITHUB_SHA. Only the trusted checkout can refresh the base.
+        base = {**submission["base"], "sha": revision(root, "rev-parse", "HEAD")}
+        submission = {**submission, "base": base}
+    verify_live_refs(root, submission)
+    validate_pull_request(root, submission)
+    verify_live_refs(root, submission)
+
+
 if __name__ == "__main__":
     root = Path(__file__).resolve().parents[2]
     with open(os.environ["GITHUB_EVENT_PATH"], encoding="utf-8") as event_file:
         event = json.load(event_file)
-    validate_pull_request(root, {**event["pull_request"], "number": event["number"]})
+    validate_event(root, event, os.environ["GITHUB_REPOSITORY"], os.environ["GITHUB_SHA"],
+                   int(os.environ["GITHUB_RUN_ATTEMPT"]))

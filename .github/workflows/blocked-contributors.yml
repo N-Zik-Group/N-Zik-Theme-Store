@@ -12,7 +12,11 @@ on:
 permissions: {}
 jobs:
   labels:
-    if: github.event_name == 'pull_request_target' && contains(fromJSON('["opened", "reopened", "synchronize", "ready_for_review"]'), github.event.action)
+    if: >-
+      github.repository == 'N-Zik-Group/N-Zik-Theme-Store' && github.ref == 'refs/heads/main' &&
+      github.event_name == 'pull_request_target' && github.event.pull_request.base.ref == 'main' &&
+      github.event.pull_request.base.repo.full_name == github.repository &&
+      contains(fromJSON('["opened", "reopened", "synchronize", "ready_for_review"]'), github.event.action)
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -23,7 +27,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          ref: ${{ github.event.pull_request.base.sha }}
+          ref: ${{ github.sha }}
           persist-credentials: false
       - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3
         with:
@@ -33,7 +37,12 @@ jobs:
   moderation:
     needs: labels
     # Label failures or skipped classification must not bypass failure reconciliation.
-    if: always() && !cancelled()
+    if: >-
+      always() && !cancelled() && github.repository == 'N-Zik-Group/N-Zik-Theme-Store' &&
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'workflow_dispatch' ||
+       (github.event_name == 'pull_request_target' && github.event.pull_request.base.ref == 'main' &&
+        github.event.pull_request.base.repo.full_name == github.repository))
     concurrency:
       # Only moderation serializes writes to main; classification never waits in this queue.
       group: theme-store-moderation-main
@@ -49,7 +58,7 @@ jobs:
       issues: write
       pull-requests: write
     steps:
-      - if: github.event.action == 'labeled' && github.event.label.name == 'accepted'
+      - if: github.event.action == 'labeled'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           # An earlier queued approval may have advanced main since this event.
@@ -195,12 +204,15 @@ jobs:
               }
             }
             const labelAdded = event.action === 'labeled' ? event.label.name : '';
+            const trustedRoot = require('node:path').join(process.env.GITHUB_WORKSPACE, 'moderation-base');
+            let labelPolicy;
             if (labelAdded) {
               if ((!['accepted', 'refused', 'ban'].includes(labelAdded) && !Object.hasOwn(reasons, labelAdded)) || (pull.merged && labelAdded !== 'accepted')) return;
-              const { data: access } = await github.rest.repos.getCollaboratorPermissionLevel({
-                ...context.repo, username: event.sender.login
-              });
-              if (!['admin', 'maintain', 'write'].includes(access.permission)) return;
+              labelPolicy = require(require('node:path').join(trustedRoot, '.github/scripts/moderation_labels.cjs'));
+              if (!await labelPolicy.isMaintainer(github, context.repo, event.sender)) {
+                core.setFailed('Only an authenticated maintainer can apply a moderation decision.');
+                return;
+              }
             }
             // Keep comments deliverable after publication/refusal has locked the PR.
             async function postComment(args) {
@@ -342,7 +354,9 @@ jobs:
                 const labels = new Set(live.labels.map(label => label.name));
                 if (live.head.sha !== expected.head.sha || live.head.ref !== expected.head.ref ||
                     live.head.repo?.id !== expected.head.repo?.id || live.user.id !== expected.user.id ||
-                    live.base.ref !== expected.base.ref || live.state !== expected.state || live.merged !== expected.merged ||
+                    live.head.repo?.owner?.id !== expected.head.repo?.owner?.id || live.draft !== expected.draft ||
+                    live.base.repo?.id !== expected.base.repo?.id || live.base.ref !== expected.base.ref ||
+                    live.state !== expected.state || live.merged !== expected.merged ||
                     (approval && (!labels.has('accepted') || labels.has('refused') || labels.has('ban') ||
                       (await approvalEvent(live.number))?.id !== approval.id))) {
                   core.setFailed('The submission or approval changed while waiting. Review and accept the current revision again.');
@@ -353,7 +367,9 @@ jobs:
                 const { data: confirmed } = await github.rest.pulls.get({ ...context.repo, pull_number: pull.number });
                 if (confirmed.head.sha !== live.head.sha || confirmed.head.ref !== live.head.ref ||
                     confirmed.head.repo?.id !== live.head.repo?.id || confirmed.user.id !== live.user.id ||
-                    confirmed.base.ref !== live.base.ref || confirmed.state !== live.state ||
+                    confirmed.head.repo?.owner?.id !== live.head.repo?.owner?.id ||
+                    confirmed.base.repo?.id !== live.base.repo?.id || confirmed.base.ref !== live.base.ref ||
+                    confirmed.state !== live.state ||
                     confirmed.merged !== live.merged || confirmed.draft !== live.draft ||
                     JSON.stringify(confirmed.labels.map(label => label.name).sort()) !==
                       JSON.stringify(live.labels.map(label => label.name).sort()) ||
@@ -369,6 +385,11 @@ jobs:
               return null;
             }
             const { data: gateStart } = await github.rest.pulls.get({ ...context.repo, pull_number: pull.number });
+            if (gateStart.number !== pull.number || gateStart.base.ref !== 'main' ||
+                gateStart.base.repo?.id !== event.repository.id || gateStart.user.id !== pull.user.id) {
+              core.setFailed('The submission no longer matches the original repository, branch or author.');
+              return;
+            }
             const gateApproval = labelAdded === 'accepted' && !gateStart.merged ? await approvalEvent(pull.number) : null;
             if (labelAdded === 'accepted' && !gateStart.merged &&
                 (gateStart.head.sha !== pull.head.sha || !gateApproval || gateApproval.event !== 'labeled' ||
@@ -376,20 +397,11 @@ jobs:
               core.setFailed('The approved submission changed. Review and accept the current revision again.');
               return;
             }
-            if (gateApproval) {
-              // A queued older run must not borrow a later label from an actor
-              // who can label issues but is not authorized to publish submissions.
-              if (!gateApproval.actor?.login) {
-                core.setFailed('The current acceptance has no verifiable maintainer. Review and accept again.');
-                return;
-              }
-              const { data: approvalAccess } = await github.rest.repos.getCollaboratorPermissionLevel({
-                ...context.repo, username: gateApproval.actor.login
-              });
-              if (!['admin', 'maintain', 'write'].includes(approvalAccess.permission)) {
-                core.setFailed('The current acceptance was not applied by an authorized maintainer.');
-                return;
-              }
+            const verifyAcceptance = () => labelPolicy.verifiedLabels(github, context, ['accepted'],
+              new Map([['accepted', gateApproval.id]]));
+            if (gateApproval && !await verifyAcceptance()) {
+              core.setFailed('The current acceptance no longer matches the authorized maintainer or label event.');
+              return;
             }
             const gated = await waitForHeadChecks(gateStart, gateApproval);
             if (!gated) return;
@@ -491,13 +503,9 @@ jobs:
             }
             if (event.action === 'closed' && !cleanupRetry &&
                 ((!managedSubmission && !isTheme(pull)) || !pull.merged)) return;
-            if (event.action === 'reopened' && current.locked
-                && ['refused', 'ban'].some(label => currentLabels.has(label))) {
-              await github.rest.pulls.update({ ...context.repo, pull_number: pull.number, state: 'closed' });
-              return;
-            }
             let decision = '';
             let reason = '';
+            let decisionEvents;
             if (labelAdded && labelAdded !== 'accepted' && !cleanupRetry) {
               if (current.state !== 'open') return;
               const selected = Object.keys(reasons).filter(name => currentLabels.has(name));
@@ -505,6 +513,7 @@ jobs:
               const eventLabels = new Set(pull.labels.map(label => label.name));
               const eventReasons = Object.keys(reasons).filter(name => eventLabels.has(name));
               const eventDecisions = ['refused', 'ban'].filter(name => eventLabels.has(name));
+              if (currentLabels.has('accepted') || eventLabels.has('accepted')) return;
               if (!currentLabels.has(labelAdded) || selected.length !== 1 || decisions.length !== 1) return;
               // A queued first label must not borrow the reason/decision from a
               // later moderation attempt. Only the complete event may act.
@@ -512,6 +521,11 @@ jobs:
                   selected[0] !== eventReasons[0] || decisions[0] !== eventDecisions[0]) return;
               decision = decisions[0];
               reason = selected[0];
+              decisionEvents = await labelPolicy.verifiedLabels(github, context, [decision, reason]);
+              if (!decisionEvents) {
+                core.setFailed('The decision and reason must both be current labels applied by authorized maintainers.');
+                return;
+              }
             }
             async function status(name, selectedReason = '') {
               await ensureLabel(name, statusLabels[name]);
@@ -878,9 +892,13 @@ jobs:
               } else if (reset.object.sha !== state.head) throw changed(reset.object.sha);
               return false;
             }
-            async function finishPublication(confirmed) {
+            async function finishPublication(confirmed, expectedMerge) {
               // The push can finish before GitHub updates the pull request metadata.
               for (let attempt = 0; attempt < 12; attempt++) {
+                if (confirmed?.merged && expectedMerge && confirmed.merge_commit_sha !== expectedMerge) {
+                  core.setFailed('The confirmed merge does not match the validated publication. The branch was preserved.');
+                  return;
+                }
                 if (confirmed?.merged && confirmed.merged_at) {
                   await resumeWaitingThemes(confirmed);
                   if (!managedSubmission || !confirmed.head.repo || confirmed.head.repo.id === event.repository.id) {
@@ -943,6 +961,17 @@ jobs:
             const list = JSON.parse(Buffer.from(data.content, 'base64').toString('utf8'));
             if (list.schemaVersion !== 1 || !Array.isArray(list.accounts)) throw new Error('Invalid moderation list');
             let blocked = list.accounts.find(account => account.githubId === pull.user.id);
+            const marker = '<!-- nzik-contribution-block -->';
+            const priorDecision = comment => comment.user?.login === 'github-actions[bot]' &&
+              comment.user.type === 'Bot' && comment.body?.startsWith(marker);
+            if (event.action === 'reopened' && current.locked && current.state === 'open' &&
+                ['refused', 'ban'].some(label => currentLabels.has(label))) {
+              if (blocked || (await github.paginate(github.rest.issues.listComments, { ...target, per_page: 100 }))
+                  .some(priorDecision)) {
+                await github.rest.pulls.update({ ...context.repo, pull_number: pull.number, state: 'closed' });
+              }
+              return;
+            }
             if (labelAdded === 'accepted' && !blocked && !cleanupRetry) {
               if ((!isSubmission && !isReview && !isWithdrawal && !isThemeSubmission) || current.state !== 'open'
                   || current.draft || !currentLabels.has('accepted') || currentLabels.has('refused') || currentLabels.has('ban')) return;
@@ -952,7 +981,6 @@ jobs:
                 core.setFailed('The submission changed after approval. Review the new commit before accepting it.');
                 return;
               }
-              const trustedRoot = require('node:path').join(process.env.GITHUB_WORKSPACE, 'moderation-base');
               const { themeSubmission, creatorSubmission, trustedCandidate, publishedCreator } =
                 require(require('node:path').join(trustedRoot, '.github/scripts/validate_submission.cjs'));
               // Pull request metadata can still report the base from its prior mergeability check.
@@ -960,8 +988,7 @@ jobs:
               current.base.sha = liveBase.object.sha;
               const candidate = trustedCandidate(trustedRoot, current);
               const files = candidate.changes;
-              let repairedIndex;
-              let repairedIndexPath;
+              let repairedIndexes;
               if (isThemeSubmission) {
                 const recorded = (await waitingComments(pull.number)).find(item => item.state.runId === context.runId);
                 if (recorded && !await waitingApprovalValid(recorded.state, current)) {
@@ -971,7 +998,8 @@ jobs:
                 if (!publishedCreator(candidate, pull.user.id)) {
                   if (!recorded) {
                     const approval = await approvalEvent(pull.number);
-                    if (approval?.id !== gateApproval.id || approval.event !== 'labeled' || approval.label?.name !== 'accepted') {
+                    if (approval?.id !== gateApproval.id || approval.event !== 'labeled' ||
+                        approval.label?.name !== 'accepted' || !await verifyAcceptance()) {
                       core.setFailed('The acceptance changed before it could be saved. Review the current submission again.');
                       return;
                     }
@@ -985,21 +1013,15 @@ jobs:
                 const themeId = current.head.ref.slice('nzik/theme-'.length);
                 const { index, indexPath } = themeSubmission(candidate, pull.user.id, pull.user.login, themeId);
                 await validateReservedTags(current, files);
-                if (!candidate.mergeTree()) {
-                  repairedIndex = index;
-                  repairedIndexPath = indexPath;
-                }
+                if (!candidate.mergeTree()) repairedIndexes = new Map([[indexPath, index]]);
               }
               if (isSubmission) {
                 const { index } = creatorSubmission(candidate, pull.user.id, pull.user.login);
-                if (!candidate.mergeTree()) {
-                  repairedIndex = index;
-                  repairedIndexPath = 'catalog/creators/index.json';
-                }
+                if (!candidate.mergeTree()) repairedIndexes = new Map([['catalog/creators/index.json', index]]);
               }
               if (isWithdrawal) {
                 const indexes = await withdrawalIndexes(current, candidate);
-                if (!candidate.mergeTree()) candidate.validateRepairedIndexes(indexes);
+                if (!candidate.mergeTree()) repairedIndexes = indexes;
               }
               if (isReview) {
                 if (files.length !== 1 || files[0].filename !== reviewPath ||
@@ -1033,23 +1055,34 @@ jobs:
                   return;
                 }
               }
-              if (repairedIndex) candidate.validateRepairedIndex(repairedIndex, repairedIndexPath);
+              if (repairedIndexes) candidate.validateRepairedIndexes(repairedIndexes);
               else candidate.validateMerged();
               const { data: live } = await github.rest.pulls.get({ ...context.repo, pull_number: pull.number });
               const liveLabels = new Set(live.labels.map(label => label.name));
               if (live.state !== 'open' || live.draft || live.head.sha !== candidate.head ||
-                  live.head.repo?.id !== current.head.repo?.id || live.base.ref !== 'main' ||
+                  live.user.id !== pull.user.id || live.head.repo?.owner?.id !== pull.user.id ||
+                  live.head.ref !== pull.head.ref || live.head.repo?.id !== current.head.repo?.id ||
+                  live.base.ref !== 'main' || live.base.repo?.id !== event.repository.id ||
                   !liveLabels.has('accepted') ||
                   liveLabels.has('refused') || liveLabels.has('ban')) {
                 core.setFailed('The pull request or main changed during validation. Reapply accepted after review.');
                 return;
               }
               if (!await waitForHeadChecks(live, gateApproval, 0)) return;
+              if (!await verifyAcceptance()) {
+                core.setFailed('The approval or maintainer permissions changed during validation.');
+                return;
+              }
+              const { data: finalBase } = await github.rest.git.getRef({ ...context.repo, ref: 'heads/main' });
+              if (finalBase.object.sha !== candidate.base) {
+                core.setFailed('Main changed during validation. Review and accept against current main.');
+                return;
+              }
               const token = process.env.THEME_STORE_MERGE_TOKEN;
               if (!token) throw new Error('The GitHub workflow token is missing.');
-              candidate.publishValidatedMerge(`Merge Theme Store submission #${pull.number}`, token);
+              const published = candidate.publishValidatedMerge(`Merge Theme Store submission #${pull.number}`, token);
               const { data: confirmation } = await github.rest.pulls.get({ ...context.repo, pull_number: pull.number });
-              await finishPublication(confirmation);
+              await finishPublication(confirmation, published);
               return;
             }
             let cleanup;
@@ -1057,6 +1090,18 @@ jobs:
               cleanup = await savedCleanupState();
               decision = cleanup.decision;
               reason = cleanup.reason;
+            }
+            if (decisionEvents) {
+              const names = [decision, reason];
+              const choices = ['accepted', 'refused', 'ban', ...Object.keys(reasons)];
+              const verified = await labelPolicy.verifiedLabels(github, context, names, decisionEvents, choices);
+              const latest = verified && await waitForHeadChecks(current, null, 0);
+              if (verified && !latest) return;
+              const labels = new Set(latest ? latest.labels.map(label => label.name) : []);
+              if (!latest || choices.some(name => labels.has(name) !== names.includes(name))) {
+                core.setFailed('The moderation labels or maintainer permissions changed. Review the current submission.');
+                return;
+              }
             }
             if (decision === 'ban' && !blocked && !cleanupRetry) {
               blocked = {
@@ -1124,8 +1169,7 @@ jobs:
             const message = (blocked?.message ?? (decision === 'ban'
               ? 'This submission was closed by a prior account block.' : refusal)).replaceAll('@', '@\u200b').replaceAll('\n', ' ');
             const comments = await github.paginate(github.rest.issues.listComments, { ...context.repo, issue_number: pull.number });
-            const marker = '<!-- nzik-contribution-block -->';
-            if (!comments.some(comment => comment.user?.login === 'github-actions[bot]' && comment.body?.includes(marker))) {
+            if (!comments.some(priorDecision)) {
               await postComment({
                 ...context.repo, issue_number: pull.number,
                 body: marker + '\n' + (cleaned ? 'Submission removed from the branch.\n\n' : '')

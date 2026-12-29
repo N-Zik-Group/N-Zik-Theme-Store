@@ -8,6 +8,7 @@ const { pathToFileURL } = require('node:url');
 const { test } = require('node:test');
 
 const labelSubmission = require('./label_submission.cjs');
+const labelPolicy = require('./moderation_labels.cjs');
 
 const workflow = fs.readFileSync(path.join(__dirname, '../workflows/blocked-contributors.yml'), 'utf8');
 const script = workflow.slice(workflow.indexOf('            const event = context.payload;'));
@@ -16,6 +17,11 @@ const functions = [
   ['async function resetSubmissionBranch(', 'async function finishPublication('],
 ].map(([start, end]) => script.slice(script.indexOf(start), script.indexOf(end))).join('\n');
 
+const moderator = { id: 24, login: 'Moderator', type: 'User' };
+const decisionTime = '2026-11-15T12:00:00Z';
+const labelEvent = (name, id, actor = moderator) => ({
+  id, event: 'labeled', label: { name }, actor, created_at: decisionTime,
+});
 const original = 'a'.repeat(40);
 const main = 'b'.repeat(40);
 const ancestor = 'e'.repeat(40);
@@ -60,6 +66,18 @@ test('withdrawal requires all indexed revisions and preserves unrelated catalog 
   });
   assert.equal(repaired.get(themeIndexPaths[0]).themes.length, 0);
   assert.equal(repaired.get(themeIndexPaths[2]).themes.length, 0);
+
+  const validationStart = script.indexOf('let repairedIndexes;');
+  const validation = script.slice(script.indexOf('if (isWithdrawal) {', validationStart),
+    script.indexOf('const { data: live }', validationStart));
+  const validated = [];
+  await vm.runInNewContext(`(async () => { let repairedIndexes; ${validation} })()`, {
+    isWithdrawal: true, isReview: false, current,
+    withdrawalIndexes: async () => repaired,
+    candidate: { mergeTree: () => null, validateRepairedIndexes: indexes => validated.push(indexes),
+      validateMerged: () => assert.fail('Conflicting withdrawal must validate only its repaired indexes') },
+  });
+  assert.deepEqual(validated, [repaired]);
 });
 
 function harness({ race, missingInstallation = false, environment = {} } = {}) {
@@ -166,8 +184,8 @@ function lifecycle({ liveHead = original, decision = 'refused', resetFailure = f
   const current = {
     number: 7, user: { id: 101, login: 'Creator' },
     head: { repo: fork, ref: creatorProfile ? 'nzik/creator-profile-101' : branch, sha: liveHead },
-    base: { sha: main, ref: 'main', repo: { owner: { login: repo.owner }, name: repo.repo } },
-    state: 'open', merged: false, locked: false, draft: false, changed_files: 3,
+    base: { sha: main, ref: 'main', repo: { id: 1, owner: { login: repo.owner }, name: repo.repo } },
+    state: 'open', merged: false, locked: false, draft: false, changed_files: 3, updated_at: decisionTime,
   };
   const snapshot = () => JSON.parse(JSON.stringify({ ...current, labels: [...labels].map(name => ({ name })) }));
   const initial = snapshot();
@@ -196,7 +214,7 @@ function lifecycle({ liveHead = original, decision = 'refused', resetFailure = f
     },
     repos: {
       listCommitStatusesForRef: async () => ({ data: [] }),
-      getCollaboratorPermissionLevel: async () => ({ data: { permission: 'write' } }),
+      getCollaboratorPermissionLevel: async () => ({ data: { permission: 'write', user: moderator } }),
       getContent: async () => ({ data: { sha: main,
         content: Buffer.from(JSON.stringify({ schemaVersion: 1, accounts })).toString('base64') } }),
       compareCommits: async args => {
@@ -228,7 +246,7 @@ function lifecycle({ liveHead = original, decision = 'refused', resetFailure = f
       addLabels: async args => { args.labels.forEach(name => labels.add(name)); },
       removeLabel: async args => { labels.delete(args.name); },
       listComments: async () => ({ data: comments }),
-      listEvents: async () => ({ data: [{ id: approvalId, event: 'labeled', label: { name: 'accepted' }, actor: { login: 'Moderator' } }] }),
+      listEvents: async () => ({ data: [labelEvent('reason: other', 899), labelEvent(decision, approvalId)] }),
       createComment: async args => {
         if (current.locked) throw new Error('Unable to create comment because issue is locked');
         comments.push({ id: comments.length + 1, user: { login: 'github-actions[bot]', type: 'Bot' }, body: args.body });
@@ -253,6 +271,7 @@ function lifecycle({ liveHead = original, decision = 'refused', resetFailure = f
       ? { id: 501, account: { id: fork.owner.id }, permissions: { contents: 'write' } }
       : { token: 'installation-token' } }),
     require: name => {
+      if (name.endsWith('moderation_labels.cjs')) return labelPolicy;
       if (name.endsWith('validate_submission.cjs')) return {
         themeSubmission: () => ({ indexPath: 'catalog/themes/index-v2.json',
           index: { schemaVersion: 1, previewLimit: 80, themes: [] } }),
@@ -263,8 +282,10 @@ function lifecycle({ liveHead = original, decision = 'refused', resetFailure = f
         },
         publishedCreator: () => publishedCreator,
         trustedCandidate: () => ({
-          head: original, changes: [], mergeTree: () => null,
-          validateRepairedIndex: (index, indexPath) => {
+          head: original, base: main, changes: [], mergeTree: () => null,
+          validateRepairedIndexes: indexes => {
+            assert.equal(indexes.size, 1);
+            const [[indexPath, index]] = indexes;
             assert.equal(indexPath, creatorProfile ? 'catalog/creators/index.json' : 'catalog/themes/index-v2.json');
             assert.ok(creatorProfile ? index.creators : index.themes);
             validatedRepair = true;
@@ -277,7 +298,8 @@ function lifecycle({ liveHead = original, decision = 'refused', resetFailure = f
             current.merged = true;
             current.state = 'closed';
             current.merged_at = '2026-11-15T12:00:00Z';
-            current.merge_commit_sha = repaired;
+            current.merge_commit_sha = approvalRace === 'confirmation' ? concurrent : repaired;
+            return repaired;
           },
         }),
       };
@@ -316,12 +338,12 @@ function lifecycle({ liveHead = original, decision = 'refused', resetFailure = f
     async run({ dispatch = false, eventHead = original, eventLabels = initial.labels, action = 'labeled', label = decision, runId = 42 } = {}) {
       const payload = { repository: { id: 1, default_branch: 'main' },
         ...(dispatch ? { inputs: { pull_request_number: '7' } }
-          : { action, label: { name: label }, sender: { login: 'Moderator' },
+          : { action, label: { name: label }, sender: moderator,
             pull_request: { ...initial, head: { ...initial.head, sha: eventHead }, labels: eventLabels } }) };
       try { await labelSubmission({ github, context: { repo, payload } }); }
       catch (error) { labelFailures.push(error.message); }
       const context = vm.createContext({ ...globals, context: { repo,
-        runId, eventName: dispatch ? 'workflow_dispatch' : 'pull_request_target', payload } });
+        actor: moderator.login, runId, eventName: dispatch ? 'workflow_dispatch' : 'pull_request_target', payload } });
       await vm.runInContext(`(async () => {\n${script}\n})()`, context);
     },
   };
@@ -484,6 +506,16 @@ test('repaired approval follows the common validation, merge confirmation and cl
   assert.deepEqual(h.writes, [{ expected: original, next: null }]);
   assert.ok(h.labels.has('merged'));
   assert.ok(h.current.locked);
+});
+
+test('a different confirmed merge cannot trigger publication cleanup', async () => {
+  const h = lifecycle({ decision: 'accepted', approvalRace: 'confirmation' });
+  await h.run();
+  assert.equal(h.publications.length, 1);
+  assert.equal(h.writes.length, 0);
+  assert.equal(h.comments.length, 0);
+  assert.equal(h.head(), original);
+  assert.match(h.failures[0], /confirmed merge/);
 });
 
 test('repaired creator approval follows validation, exact-head merge confirmation and cleanup', async () => {
@@ -966,7 +998,7 @@ test('only moderation can publish, rerun checks or use cleanup secrets', () => {
   assert.match(header, /pull_request_target:\n    branches: \[main\]/);
   assert.doesNotMatch(labels, /actions: write|contents: write|secrets\./);
   assert.match(labels, /contents: read/);
-  assert.match(labels, /ref: \$\{\{ github\.event\.pull_request\.base\.sha \}\}/);
+  assert.match(labels, /ref: \$\{\{ github\.sha \}\}/);
   assert.match(moderation, /actions: write\n      contents: write\n      checks: read\n      statuses: read/);
   assert.match(moderation, /ref: refs\/heads\/main\n          path: moderation-base/);
   assert.match(moderation, /working-directory: moderation-base\n        run: python -m pip install -r requirements-validation\.txt/);
@@ -974,10 +1006,14 @@ test('only moderation can publish, rerun checks or use cleanup secrets', () => {
   assert.ok(validate.includes("format('Validate catalog PR {0}', github.event.number)"));
   assert.match(validate, /pull_request_target:\n    branches: \[main\]/);
   assert.match(validate, /^permissions:\n  contents: read\njobs:/m);
-  assert.match(validate, /ref: \$\{\{ github\.event\.pull_request\.base\.sha \|\| github\.sha \}\}/);
+  assert.ok(validate.includes("ref: ${{ github.event_name == 'pull_request_target' && github.run_attempt > 1 && 'refs/heads/main' || github.sha }}"));
   assert.match(validate, /if: github\.event_name == 'pull_request_target'\n        run: python -I -B \.github\/scripts\/validate_pr_catalog\.py/);
   assert.doesNotMatch(validate, /secrets\.|: write$/m);
   for (const job of [labels, moderation, validate]) {
+    assert.match(job, /github\.repository == 'N-Zik-Group\/N-Zik-Theme-Store'/);
+    assert.match(job, /github\.ref == 'refs\/heads\/main'/);
+    assert.match(job, /github\.event\.pull_request\.base\.repo\.full_name == github\.repository/);
+    assert.match(job, /github\.event\.pull_request\.base\.ref == 'main'/);
     assert.match(job, /persist-credentials: false/);
     assert.doesNotMatch(job, /github\.event\.pull_request\.head|github\.head_ref|allow-unsafe-pr-checkout|actions\/cache@/);
   }
@@ -1292,25 +1328,162 @@ test('check gate waits through pending checks and publishes only after every con
 
 
 for (const permission of ['triage', 'write', 'maintain', 'admin']) {
-  test(`queued old approval requires current acceptance actor to have ${permission} permission`, async () => {
+  test(`an authenticated acceptance requires maintainer permission, got ${permission}`, async () => {
     const h = lifecycle({ decision: 'accepted' });
-    h.github.rest.issues.listEvents = async () => ({ data: [
-      { id: 901, event: 'labeled', label: { name: 'accepted' }, actor: { login: 'NewModerator' } }
-    ] });
     const checked = [];
     h.github.rest.repos.getCollaboratorPermissionLevel = async args => {
       checked.push(args.username);
-      return { data: { permission: args.username === 'NewModerator' ? permission : 'write' } };
+      return { data: { permission, user: moderator } };
     };
     await h.run();
-    assert.deepEqual(checked, ['Moderator', 'NewModerator']);
+    assert.ok(checked.length > 0 && checked.every(name => name === moderator.login));
     assert.equal(h.publications.length, permission === 'triage' ? 0 : 1);
     if (permission === 'triage') {
       assert.equal(h.writes.length, 0);
       assert.equal(h.comments.length, 0);
-      assert.ok(h.failures.some(message => /authorized maintainer/.test(message)));
+      assert.ok(h.failures.some(message => /authenticated maintainer/.test(message)));
     }
   });
+
+  test(`an older run cannot borrow another actor's acceptance even with ${permission} permission`, async () => {
+    const h = lifecycle({ decision: 'accepted' });
+    const other = { ...moderator, id: 25, login: 'NewModerator' };
+    h.github.rest.issues.listEvents = async () => ({ data: [labelEvent('accepted', 901, other)] });
+    h.github.rest.repos.getCollaboratorPermissionLevel = async args => ({
+      data: args.username === other.login ? { user: other, permission } : { user: moderator, permission: 'write' },
+    });
+    await h.run();
+    assert.equal(h.publications.length, 0);
+    assert.equal(h.writes.length, 0);
+    assert.equal(h.comments.length, 0);
+    assert.ok(h.failures.some(message => /authorized maintainer/.test(message)));
+  });
+}
+
+test('a fresh approval supersedes an earlier ambiguous pair of label events', async () => {
+  const h = lifecycle({ decision: 'accepted' });
+  const earlier = '2026-11-15T11:00:00Z';
+  h.github.rest.issues.listEvents = async () => ({ data: [
+    { ...labelEvent('accepted', 898), created_at: earlier },
+    { ...labelEvent('accepted', 899), event: 'unlabeled', created_at: earlier },
+    labelEvent('accepted', 900),
+  ] });
+  await h.run();
+  assert.equal(h.publications.length, 1);
+  assert.deepEqual(h.failures, []);
+});
+
+for (const change of ['account recycled', 'permission revoked', 'reapplied later', 'ambiguous timestamp',
+    'PR reopened', 'base moved', 'fork owner changed', 'fork branch changed']) {
+  test(`a queued acceptance fails closed when ${change}`, async () => {
+    const h = lifecycle({ decision: 'accepted' });
+    let permissions = 0;
+    h.github.rest.repos.getCollaboratorPermissionLevel = async () => ({ data: {
+      permission: change === 'permission revoked' && ++permissions > 2 ? 'read' : 'write',
+      user: change === 'account recycled' ? { ...moderator, id: 41 } : moderator,
+    } });
+    if (change === 'reapplied later') h.github.rest.issues.listEvents = async () => ({ data: [
+      { ...labelEvent('accepted', 901), created_at: '2026-11-15T12:05:00Z' },
+    ] });
+    if (change === 'ambiguous timestamp') h.github.rest.issues.listEvents = async () => ({ data: [
+      { ...labelEvent('accepted', 900), event: 'unlabeled' }, labelEvent('accepted', 901),
+    ] });
+    if (change === 'PR reopened') h.github.rest.issues.listEvents = async () => ({ data: [
+      labelEvent('accepted', 900), { id: 901, event: 'closed' }, { id: 902, event: 'reopened' },
+    ] });
+    if (change === 'base moved') {
+      const get = h.github.rest.git.getRef;
+      let reads = 0;
+      h.github.rest.git.getRef = async args => args.ref === 'heads/main' && ++reads > 1
+        ? { data: { object: { sha: concurrent } } } : get(args);
+    }
+    if (change === 'fork owner changed') h.current.head.repo = { ...fork, owner: { ...fork.owner, id: 99 } };
+    if (change === 'fork branch changed') h.current.head.ref = 'new-branch';
+    await h.run();
+    assert.equal(h.publications.length, 0);
+    assert.equal(h.writes.length, 0);
+    assert.equal(h.current.state, 'open');
+    assert.ok(h.failures.length);
+  });
+}
+
+for (const decision of ['refused', 'ban']) {
+  test(`a rejected ${decision} label on a locked PR cannot authorize closure on reopen`, async () => {
+    const h = lifecycle({ decision });
+    h.current.locked = true;
+    h.github.rest.repos.getCollaboratorPermissionLevel = async () => ({ data: { permission: 'triage', user: moderator } });
+    await h.run();
+    assert.ok(h.failures.some(message => /authenticated maintainer/.test(message)));
+    assert.ok(h.labels.has(decision));
+    h.comments.push({ user: { login: 'github-actions[bot]', type: 'User' }, body: '<!-- nzik-contribution-block -->' });
+    await h.run({ action: 'reopened' });
+    assert.equal(h.current.state, 'open');
+    assert.equal(h.current.locked, true);
+    assert.deepEqual(h.writes, []);
+    assert.deepEqual(h.blocked(), []);
+  });
+
+  test(`a documented ${decision} still closes a locked submission on reopen`, async () => {
+    const h = lifecycle({ decision });
+    await h.run();
+    assert.equal(h.current.state, 'closed');
+    assert.ok(h.comments.some(comment => comment.body.startsWith('<!-- nzik-contribution-block -->')));
+    if (decision === 'ban') {
+      h.comments.length = 0;
+      h.github.rest.issues.listComments = async () => assert.fail('The account block already proves the decision');
+    }
+    h.current.state = 'open';
+    const writes = h.writes.length;
+    await h.run({ action: 'reopened' });
+    assert.equal(h.current.state, 'closed');
+    assert.equal(h.current.locked, true);
+    assert.equal(h.writes.length, writes);
+  });
+
+  for (const extra of ['reason: spam', decision === 'ban' ? 'refused' : 'ban', 'accepted']) {
+    for (const source of ['timeline', 'live labels']) {
+      test(`${decision} stops when ${source} adds ${extra} during moderation`, async () => {
+        const h = lifecycle({ decision });
+        const events = h.github.rest.issues.listEvents;
+        let reads = 0;
+        h.github.rest.issues.listEvents = async args => {
+          const result = await events(args);
+          if (++reads === 2) {
+            if (source === 'timeline') result.data.push(labelEvent(extra, 901));
+            else h.labels.add(extra);
+          }
+          return result;
+        };
+        await h.run();
+        assert.equal(reads, 2);
+        assert.equal(h.current.state, 'open');
+        assert.equal(h.current.locked, false);
+        assert.deepEqual(h.writes, []);
+        assert.deepEqual(h.comments, []);
+        assert.deepEqual(h.blocked(), []);
+        assert.ok(h.failures.some(message => /moderation labels/.test(message)));
+      });
+    }
+  }
+
+  for (const change of ['unauthorized reason', 'removed decision', 'reason changed during checks']) {
+    test(`${decision} requires two current authorized labels, rejecting ${change}`, async () => {
+      const h = lifecycle({ decision });
+      const other = { ...moderator, id: 25, login: 'Other' };
+      let reads = 0;
+      h.github.rest.issues.listEvents = async () => ({ data: [
+        labelEvent('reason: other', change === 'reason changed during checks' ? ++reads : 11,
+          change === 'unauthorized reason' ? other : moderator),
+        { ...labelEvent(decision, 900), event: change === 'removed decision' ? 'unlabeled' : 'labeled' },
+      ] });
+      await h.run();
+      assert.equal(h.current.state, 'open');
+      assert.equal(h.writes.length, 0);
+      assert.equal(h.comments.length, 0);
+      assert.deepEqual(h.blocked(), []);
+      assert.ok(h.failures.length);
+    });
+  }
 }
 
 for (const operation of ['create', 'update']) {
@@ -1405,10 +1578,10 @@ test('classification failure cannot prevent failed-check reconciliation', async 
 });
 
 test('classification runs outside the serialized moderation queue and cannot skip its gate', () => {
-  assert.match(workflow, /moderation:\s+needs: labels\s+#.*\s+if: always\(\) && !cancelled\(\)\s+concurrency:/);
+  assert.match(workflow, /moderation:\s+needs: labels\s+#.*\s+if: >-\s+always\(\) && !cancelled\(\)[\s\S]*?\n    concurrency:/);
   const labelsJob = workflow.slice(workflow.indexOf('  labels:'), workflow.indexOf('  moderation:'));
   assert.doesNotMatch(labelsJob, /concurrency:/);
-  assert.match(labelsJob, /github.event.pull_request.base.sha/);
+  assert.match(labelsJob, /ref: \$\{\{ github\.sha \}\}/);
   assert.match(labelsJob, /persist-credentials: false/);
 });
 

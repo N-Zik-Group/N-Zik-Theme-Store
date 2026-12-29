@@ -93,7 +93,9 @@ Run `uv run --no-project --with-requirements requirements-validation.txt python 
 
 [Repository labels](https://github.com/N-Zik-Group/N-Zik-Theme-Store/labels)
 
-Submissions use `in review`, `accepted`, `merged`, `refused` or `ban`. Refusals and bans use a `reason:` label. Catalog reports are tagged `report` and assigned to a maintainer.
+Submissions use `in review`, `accepted`, `merged`, `refused` or `ban`. Refusals and bans require exactly one `reason:` label. Each decision and reason must come from a GitHub account with write, maintain or admin access. The bot checks account IDs and label history again before acting. If an approval is withdrawn or the submitted commit changes, review the current revision and reapply `accepted`. Catalog reports are tagged `report` and assigned to a maintainer.
+
+Catalog validation and moderation use `pull_request_target` on `main` to keep fork code out of the trusted workflows. Validation reads only catalog data from the merge candidate. Moderation verifies the fork, approved commit, current base, checks and label history before publishing the validated tree. Roadmap updates run separately every 15 minutes for pull requests and immediately for issues.
 
 If fork cleanup fails after publication, the theme remains published and the pull request keeps `merged` plus `cleanup pending`. The bot records the approved commit and preserves newer branch work. Restore fork access, then rerun the approval job or run **Blocked contributors** manually with the pull request number. A successful retry removes `cleanup pending`. For older merged submissions without a cleanup record, the bot uses the approved head preserved in the merge commit. If that evidence is unavailable, it preserves the branch and reports the incomplete cleanup.
 

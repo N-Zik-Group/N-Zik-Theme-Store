@@ -209,7 +209,9 @@ function creatorSubmission(candidate, id, login) {
 }
 
 function trustedCandidate(root, current) {
-  const { number, base, head } = current;
+  const { number } = current;
+  const base = { sha: current.base.sha };
+  const head = { sha: current.head.sha };
   const env = { ...process.env };
   delete env.THEME_STORE_CLEANUP_TOKEN;
   delete env.THEME_STORE_MERGE_TOKEN;
@@ -223,8 +225,11 @@ function trustedCandidate(root, current) {
     && /^[0-9a-f]{40}$/.test(head.sha), 'Invalid pull request revisions.');
   assert(revision('rev-parse', 'HEAD') === base.sha,
     'Main changed since approval. Reapply accepted against current main.');
-  git('fetch', '--no-tags', 'origin', `refs/pull/${number}/head`);
-  assert(revision('rev-parse', 'FETCH_HEAD') === head.sha, 'The pull request branch changed after approval.');
+  function verifyHead() {
+    git('fetch', '--no-tags', 'origin', `refs/pull/${number}/head`);
+    assert(revision('rev-parse', 'FETCH_HEAD') === head.sha, 'The pull request branch changed after approval.');
+  }
+  verifyHead();
   const ancestor = revision('merge-base', base.sha, head.sha);
   function read(ref, filename, optional = false) {
     const entry = revision('ls-tree', ref, '--', filename);
@@ -240,7 +245,7 @@ function trustedCandidate(root, current) {
     for (let i = 0; i < fields.length; i += 2) {
       const status = statuses[fields[i]];
       const filename = fields[i + 1];
-      assert(status && /^[a-z0-9][a-z0-9._/-]*(?![\s\S])/.test(filename) &&
+      assert(status && /^catalog\/(?:themes|creators)\/[a-z0-9][a-z0-9._/-]*\.(?:json|webp|jpg|gif|png)(?![\s\S])/.test(filename) &&
         filename.split('/').every(part => part && part !== '.' && part !== '..'), 'Unexpected change type or file path.');
       changes.push({ status, filename });
     }
@@ -256,17 +261,17 @@ function trustedCandidate(root, current) {
     read(head.sha, filename);
     return revision('rev-parse', `${head.sha}:${filename}`);
   }
-  function validate(changed, source, replacement) {
+  function validate(changed, source) {
     for (const { filename, status } of changed) {
       const destination = path.join(root, filename);
       if (status === 'removed') {
         fs.unlinkSync(destination);
       } else {
         fs.mkdirSync(path.dirname(destination), { recursive: true });
-        fs.writeFileSync(destination, replacement?.filename === filename ? replacement.bytes : read(source, filename));
+        fs.writeFileSync(destination, read(source, filename));
       }
     }
-    run('python', ['-B', '.github/scripts/validate_catalog.py'], { stdio: 'inherit' });
+    run('python', ['-I', '-B', '.github/scripts/validate_catalog.py'], { stdio: 'inherit' });
   }
   let validatedTree;
   let computedTree;
@@ -284,21 +289,23 @@ function trustedCandidate(root, current) {
   }
   function validateTree(tree) {
     const mergedChanges = diff(base.sha, tree);
-    const allowedPaths = new Set(changes.map(file => file.filename));
-    assert(mergedChanges.every(file => allowedPaths.has(file.filename)), 'The merge changes files outside the checked submission.');
+    const approved = new Map(changes.map(file => [file.filename, file.status]));
+    assert(mergedChanges.every(file => approved.get(file.filename) === file.status),
+      'The merge changes files outside the checked submission.');
     validate(mergedChanges, tree);
     validatedTree = tree;
   }
   return {
     ancestor, base: base.sha, head: head.sha, changes, read, blob, mergeTree,
     validateMerged() {
-      // This creates a candidate tree without checking out or running anything from the fork.
+      validatedTree = undefined;
       const merged = mergeTree();
       assert(merged, 'Git did not produce a conflict-free candidate tree.');
       validateTree(merged);
     },
     publishValidatedMerge(message, token) {
       assert(validatedTree, 'The merge tree must pass catalog validation before publication.');
+      verifyHead();
       const commit = revision(
         '-c', 'user.name=github-actions[bot]',
         '-c', 'user.email=41898282+github-actions[bot]@users.noreply.github.com',
@@ -321,6 +328,7 @@ function trustedCandidate(root, current) {
       this.validateRepairedIndexes(new Map([[indexPath, index]]));
     },
     validateRepairedIndexes(indexes) {
+      validatedTree = undefined;
       // Resolve only owner-checked indexes against trusted main. Publishing this
       // tree upstream avoids importing unrelated workflow changes into the fork.
       const indexPaths = [...indexes.keys()];

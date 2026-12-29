@@ -11,13 +11,17 @@ permissions:
   contents: read
 jobs:
   validate:
+    if: >-
+      github.repository == 'N-Zik-Group/N-Zik-Theme-Store' && github.ref == 'refs/heads/main' &&
+      (github.event_name != 'pull_request_target' ||
+       (github.event.pull_request.base.repo.full_name == github.repository && github.event.pull_request.base.ref == 'main'))
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          # Always execute trusted base code, including on fork pull requests.
-          ref: ${{ github.event.pull_request.base.sha || github.sha }}
+          # A retried PR keeps its original head but needs the current trusted main and its validators.
+          ref: ${{ github.event_name == 'pull_request_target' && github.run_attempt > 1 && 'refs/heads/main' || github.sha }}
           fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
