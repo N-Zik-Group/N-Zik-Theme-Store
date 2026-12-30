@@ -1,42 +1,60 @@
 name: 🚩 Report a theme or review
-description: Report a published theme, all its reviews, or one review for moderation.
+description: Flag a published theme, all its reviews or a single review or comment for moderation.
 title: "[REPORT] : "
 labels: [report]
 assignees: [NEVARLeVrai]
 projects: ["N-Zik-Group/1"]
+
 body:
   - type: markdown
     attributes:
-      value: This issue is public. Avoid sharing personal information or copying the reported material.
+      value: |
+        ### 🚩 Report a theme or review
+
+        📝 [Issue guide](https://github.com/N-Zik-Group/N-Zik-Theme-Store/issues/15) · 🔎 [Search open and closed issues](https://github.com/N-Zik-Group/N-Zik-Theme-Store/issues?q=is%3Aissue) · 📋 [Browse issue views](https://github.com/N-Zik-Group/N-Zik-Theme-Store/issues/views)
+
+        Submit one report per target. Use a short title and keep the assigned label. Add updates as comments on the original issue. Describe the problem without reposting the material.
+
+        For submissions, read the [creator guide](https://github.com/N-Zik-Group/N-Zik-Theme-Store/blob/main/CONTRIBUTING.md). For general Android app issues, use the [N-Zik Mobile forms](https://github.com/N-Zik-Group/N-Zik/issues/new/choose).
+
+        > **This issue is public.** Remove personal information and credentials from screenshots, logs and other attachments.
+        > [Report security vulnerabilities privately](https://github.com/N-Zik-Group/N-Zik-Theme-Store/security/advisories/new).
+
   - type: markdown
     attributes:
-      value: Submit one report per target. Add any follow-up as a comment on the original issue.
+      value: |
+        ### 🚩 Report details
+
   - type: dropdown
     id: target
     attributes:
-      label: What are you reporting?
+      label: 🎯 What are you reporting?
+      description: Choose one target for this report.
       options:
         - Theme
         - All reviews and comments
         - One review or comment
     validations:
       required: true
+
   - type: input
     id: theme
     attributes:
-      label: Theme link and revision
-      description: Paste the N-Zik share link or the GitHub link to the revision.
+      label: 🎨 Theme link and revision
+      description: Paste the N-Zik share link or the GitHub link to the affected revision. Include the revision number.
     validations:
       required: true
+
   - type: input
     id: reviewer
     attributes:
-      label: Reviewer
-      description: For a report about one review, enter the GitHub handle displayed on the review.
+      label: 👤 Reviewer (optional)
+      description: For one review or comment, enter only the public GitHub handle shown on it.
+
   - type: textarea
     id: reason
     attributes:
-      label: Reason
-      description: Explain why this needs moderation.
+      label: 📝 Reason
+      description: Explain why the selected content needs moderation. Leave out personal information and avoid copying the material.
     validations:
       required: true

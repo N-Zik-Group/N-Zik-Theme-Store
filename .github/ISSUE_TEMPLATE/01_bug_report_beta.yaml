@@ -1,32 +1,44 @@
-name: 🧪 Theme Store bug · Beta
-description: Report a bug in the Theme Store when using an N-Zik Beta build.
+name: 🧪 Beta bug report
+description: Report a Theme Store problem with a Beta N-Zik build.
 title: "[Beta BUG]: "
 labels: ["bug"]
 assignees:
   - NEVARLeVrai
 projects: ["N-Zik-Group/1"]
+
 body:
   - type: markdown
     attributes:
       value: |
-        ### ❗ READ BEFORE SUBMITTING ❗
+        ### 🧪 Beta bug report
 
-        Use this form for catalog, preview, download, theme application or submission problems.
-        Use the N-Zik Android issue tracker for playback and other app features.
-        Report vulnerabilities privately through the Security tab.
+        📝 [Issue guide](https://github.com/N-Zik-Group/N-Zik-Theme-Store/issues/15) · 🔎 [Search open and closed issues](https://github.com/N-Zik-Group/N-Zik-Theme-Store/issues?q=is%3Aissue) · 📋 [Browse issue views](https://github.com/N-Zik-Group/N-Zik-Theme-Store/issues/views)
+
+        Use this form for Theme Store bugs in a **Beta** N-Zik build. For another build, choose [Bug report](https://github.com/N-Zik-Group/N-Zik-Theme-Store/issues/new?template=bug_report.yaml) or [Dev bug report](https://github.com/N-Zik-Group/N-Zik-Theme-Store/issues/new?template=02_bug_report_dev.yaml).
+
+        For moderation, [report a theme or review](https://github.com/N-Zik-Group/N-Zik-Theme-Store/issues/new?template=report.yml).
+
+        For submissions, read the [creator guide](https://github.com/N-Zik-Group/N-Zik-Theme-Store/blob/main/CONTRIBUTING.md). For general Android app issues, use the [N-Zik Mobile forms](https://github.com/N-Zik-Group/N-Zik/issues/new/choose).
+
+        > **This issue is public.** Remove personal information and credentials from screenshots, logs and other attachments.
+        > [Report security vulnerabilities privately](https://github.com/N-Zik-Group/N-Zik-Theme-Store/security/advisories/new).
+
   - type: checkboxes
     id: prerequisites
     attributes:
-      label: 📝 Before submitting
+      label: ✅ Before you submit
+      description: Use a short, specific title and keep the labels assigned by the form.
       options:
-        - label: I searched for an existing report.
+        - label: I searched open and closed issues for this problem.
           required: true
-        - label: I removed personal information and credentials from attachments.
+        - label: I removed personal information and credentials from all attachments.
           required: true
+
   - type: dropdown
     id: area
     attributes:
       label: 🧩 Affected area
+      description: Where did the problem occur?
       options:
         - Catalog or theme details
         - Preview images
@@ -35,44 +47,60 @@ body:
         - Other
     validations:
       required: true
+
   - type: input
     id: theme
     attributes:
-      label: 🎨 Theme link, ID or revision
-      description: Include the affected catalog entry when applicable.
+      label: 🎨 Theme link or ID and revision
+      description: Include the affected catalog entry and its revision when applicable.
+
   - type: input
     id: version-number
     attributes:
       label: 🏷️ N-Zik version and build type
-      description: Include the exact version of the build you tested.
-      placeholder: "Example: 1.15.0 / Beta64"
+      description: Give the exact N-Zik Beta version and build type.
+      placeholder: Version shown in the app and build type
     validations:
       required: true
+
   - type: input
     id: device
     attributes:
-      label: 📱 Device and Android version (Optional)
+      label: 📱 Device and Android version (optional)
+      description: Include the make, model and Android version of the affected device.
+
   - type: textarea
     id: description
     attributes:
-      label: 👾 Bug description
+      label: 🐛 Bug description
+      description: Describe what went wrong and include any error message.
+      placeholder: The catalog shows the new preview, but applying the theme restores the previous colors.
     validations:
       required: true
+
   - type: textarea
     id: reproduction
     attributes:
-      label: 🔄 How to reproduce
-      description: List the steps in order.
+      label: 🔄 Steps to reproduce
+      description: List the steps in order, starting with the theme or catalog page.
+      placeholder: |
+        1. Apply the previous revision.
+        2. Download the updated revision.
+        3. Apply it and reopen the player.
     validations:
       required: true
+
   - type: textarea
     id: expected-behavior
     attributes:
       label: ✨ Expected behavior
+      description: What did you expect to happen?
+      placeholder: The player uses the colors shown in the updated preview.
     validations:
       required: true
+
   - type: textarea
     id: media
     attributes:
-      label: 📸 Screenshots or logs (Optional)
-      description: Include sanitized screenshots, recordings or logs if they help explain the issue.
+      label: 📸 Screenshots, recordings or logs (optional)
+      description: Share only relevant screenshots, recordings or log excerpts with personal information and credentials removed.
