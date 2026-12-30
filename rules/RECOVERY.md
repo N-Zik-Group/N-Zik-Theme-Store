@@ -1,4 +1,4 @@
-# Error recovery — N-Zik Theme Store
+# Error recovery - N-Zik Theme Store
 
 - On verification failure, capture the failing command and relevant error, then check the owning checkout and prerequisites in [BUILD.md](BUILD.md). Use the same command after fixing the cause.
 - For a BMad discovery or render failure, confirm the active checkout and the skill's expected workspace root. Diagnose through the installed `bmad` skill's status and setup flow. Preserve personal overrides and existing artifacts.

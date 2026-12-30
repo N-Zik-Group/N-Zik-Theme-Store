@@ -1,4 +1,4 @@
-# AGENTS.md — N-Zik Theme Store
+# AGENTS.md - N-Zik Theme Store
 
 **Version:** 1.2.0 | **Last updated:** 2026-12-03
 

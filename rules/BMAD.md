@@ -1,4 +1,4 @@
-# BMad technical reference — N-Zik Theme Store
+# BMad technical reference - N-Zik Theme Store
 
 ## Workspace and installation
 

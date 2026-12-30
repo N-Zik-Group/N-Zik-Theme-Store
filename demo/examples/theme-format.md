@@ -2,7 +2,7 @@
 
 ## 📦 Repository layout
 
-- [The V3 index](../../catalog/themes/index-v3.json) lists revisions for Android version code 101 and later. [The V2 index](../../catalog/themes/index-v2.json) remains available for code 99 and later, and [the V1 index](../../catalog/themes/index.json) serves codes 97–98.
+- [The V3 index](../../catalog/themes/index-v3.json) lists revisions for Android version code 101 and later. [The V2 index](../../catalog/themes/index-v2.json) remains available for code 99 and later, and [the V1 index](../../catalog/themes/index.json) serves codes 97-98.
 - [The V1 schemas](../../catalog/schemas/v1/), [V2 schemas](../../catalog/schemas/v2/), and [V3 schemas](../../catalog/schemas/v3/) define the indexes, manifests and appearance payloads in JSON Schema Draft 2020-12.
 - [theme-v1/](theme-v1/) contains a sample manifest and configuration for validation.
 
@@ -35,7 +35,7 @@ revision and Android version codes fit a positive signed 32-bit integer.
 ## Catalog and manifest
 
 - `schemaVersion` selects the format. All indexes use `schemaVersion: 1`. The manifest and appearance share the version of their catalog format. `themeId` is a permanent lowercase UUID independent of the theme title. Community updates increment `revision` and use a new directory. Each index lists one revision per theme. Withdrawal removes the theme from every index that lists it.
-- `compatibility.minVersionCode` is the minimum Android version code that supports the theme. V1 publication accepts codes 97–98. V2 publication requires code 99 or higher, and V3 requires code 101 or higher. The modern indexes declare `legacyMaxVersionCode: 98` for the V1 catalog. A legacy `null` value marks pending compatibility and must disable applying that revision.
+- `compatibility.minVersionCode` is the minimum Android version code that supports the theme. V1 publication accepts codes 97-98. V2 publication requires code 99 or higher, and V3 requires code 101 or higher. The modern indexes declare `legacyMaxVersionCode: 98` for the V1 catalog. A legacy `null` value marks pending compatibility and must disable applying that revision.
 - The appearance payload contains a closed set of categories for colors, player and queue, navigation, and Glass. Applying a theme writes only the fields present in the selected categories. Missing optional fields and missing or unchecked categories leave the corresponding settings untouched. The preview uses N-Zik defaults for settings the theme omits.
 - The schema accepts only the declared appearance fields. Colors includes optional custom accents and light and dark palettes. Player and queue includes optional lyrics appearance, mini-player controls and order, visualizer styles, artwork settings and player controls. Navigation includes optional home tabs and sections, toolbar and sort menu layouts, swipe actions, corner radii, item sizes, search layouts, and floating control offsets. Floating offsets are stored in Android pixels and clamped to the destination screen. Glass includes optional optics, interaction feedback, surface modes and destination overrides. Accounts, library data, audio files, custom fonts and file paths have no representation in the payload.
 - The numeric GitHub user ID identifies the author. Published revisions retain the login recorded when they were submitted, so it can differ from the creator's current login. Check ownership against the authenticated GitHub account when processing a submission. The manifest alone cannot establish ownership.
@@ -118,7 +118,7 @@ The first six catalog entries follow the order of the original preset chooser in
 
 Each theme uses N-Zik's Appearance reset values for fields its original preset inherited. For example, all six use the Modern queue style, the third uses a 90 cover size, and the fourth uses System palette mode. The conversion includes the colors and player/queue categories. The [V2 index](../../catalog/themes/index-v2.json) lists ten themes. Nine support N-Zik version code 99, and Pure Black, Animated Gradient & Glass Theme requires code 100 or later. The README gallery shows captures from a debug build.
 
-Appearance field mappings are defined by the source settings. `coverSize` maps to the portrait `thumbnailSizeDp` preference, which the UI exposes as a 0–100 control. `transparentPlayerBar`, `noBlur` and `showExpandPlayerButton` map to `transparentbar`, `noblur` and `expandedplayertoggle`, respectively. The app still resolves how these settings interact with its layout and rendering rules.
+Appearance field mappings are defined by the source settings. `coverSize` maps to the portrait `thumbnailSizeDp` preference, which the UI exposes as a 0-100 control. `transparentPlayerBar`, `noBlur` and `showExpandPlayerButton` map to `transparentbar`, `noblur` and `expandedplayertoggle`, respectively. The app still resolves how these settings interact with its layout and rendering rules.
 
 
 ## Demo artwork

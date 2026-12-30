@@ -12,6 +12,14 @@
 
 <div align="center">
 
+  <p align="center">
+    <a href="catalog/themes/index.json"><img src="https://raw.githubusercontent.com/N-Zik-Group/N-Zik/main/assets/stats/badges/theme-v1.svg" alt="Supported N-Zik app codes for the original catalog" /></a>
+    <a href="catalog/themes/index-v2.json"><img src="https://raw.githubusercontent.com/N-Zik-Group/N-Zik/main/assets/stats/badges/theme-v2.svg" alt="Minimum N-Zik app code for the second catalog" /></a>
+    <a href="catalog/themes/index-v3.json"><img src="https://raw.githubusercontent.com/N-Zik-Group/N-Zik/main/assets/stats/badges/theme-v3.svg" alt="Minimum N-Zik app code for the third catalog" /></a>
+    <a href="demo/examples/theme-format.md"><img src="https://raw.githubusercontent.com/N-Zik-Group/N-Zik/main/assets/stats/badges/theme-format.svg" alt="Portable appearance format" /></a>
+    <a href="rules/BUILD.md"><img src="https://raw.githubusercontent.com/N-Zik-Group/N-Zik/main/assets/stats/badges/theme-checks.svg" alt="Catalog validation tools" /></a>
+  </p>
+
 [![License: GPL v3](https://img.shields.io/github/license/N-Zik-Group/N-Zik-Theme-Store?style=flat&color=blue)](LICENSE)
 [![CodeFactor](https://www.codefactor.io/repository/github/n-zik-group/n-zik-theme-store/badge)](https://www.codefactor.io/repository/github/n-zik-group/n-zik-theme-store)
 
@@ -19,9 +27,9 @@
 
 # 🎨 Browse themes
 
-The [V3 catalog](catalog/themes/index-v3.json) lists revisions for N-Zik Android version code 101 and later. The [V2 catalog](catalog/themes/index-v2.json) remains available for code 99 and later, and the [V1 catalog](catalog/themes/index.json) serves codes 97 and 98. Each revision's manifest shows the author, included files and minimum compatible N-Zik version.
+Choose the [V3 catalog](catalog/themes/index-v3.json), [V2 catalog](catalog/themes/index-v2.json) or [V1 catalog](catalog/themes/index.json) for your N-Zik app version code. The badges above show the supported codes for each format. Check each revision's manifest for its minimum code, author and included files.
 
-**Theme Store is in Beta**, including in the stable N-Zik 8.7.0 app. The V2 built-in gallery revisions require Android version code **99 or later**. Earlier builds continue to browse the V1 revisions.
+**Theme Store is in Beta.** A revision can require a newer app than its catalog's minimum.
 
 <div align="center">
 

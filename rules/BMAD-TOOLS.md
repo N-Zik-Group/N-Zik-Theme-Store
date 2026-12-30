@@ -1,4 +1,4 @@
-# BMad coding environments — N-Zik Theme Store
+# BMad coding environments - N-Zik Theme Store
 
 - Identify the active coding tool and discover skills through its actual catalog. The N-Zik workspace provides shared skills under `.agents/skills/`.
 - OpenCode reads the repository's `opencode.json`, which loads `AGENTS.md` and `rules/*.md`. For Codex and Antigravity, inspect the active tool's skill discovery and permissions before relying on an integration.

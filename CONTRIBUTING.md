@@ -15,7 +15,7 @@ The `Stock` and `Built-in` tags are reserved for verified N-Zik creators, includ
 
 Pull request catalog scans run automatically using validators, dependencies, schemas and demo assets from the trusted base branch. They validate merged catalog data without executing code from the fork. Proposed changes to validation code, schemas or demo tooling need separate review; the full repository tests run on `main` pushes and manual runs.
 
-The Theme Store remains **Beta**. V1 publication accepts Android version codes 97–98 in `compatibility.minVersionCode`. V2 publication requires at least 99, and V3 requires at least 101. Set the manifest and appearance to the same schema version. Keep `schemaVersion: 1` in each index envelope.
+The Theme Store remains **Beta**. V1 publication accepts Android version codes 97-98 in `compatibility.minVersionCode`. V2 publication requires at least 99, and V3 requires at least 101. Set the manifest and appearance to the same schema version. Keep `schemaVersion: 1` in each index envelope.
 
 Compute hashes with `sha256sum <path>` on Linux or `Get-FileHash <path> -Algorithm SHA256` in PowerShell. Use lowercase hashes in JSON. The [README](README.md) explains compatibility and the file layout.
 
