@@ -1,5 +1,8 @@
 blank_issues_enabled: false
 contact_links:
+  - name: 🔒 Report a vulnerability privately
+    url: https://github.com/N-Zik-Group/N-Zik-Theme-Store/security/advisories/new
+    about: Send security details directly to the maintainers. Keep them out of public issues and discussions.
   - name: 💬 Join the Community (Discord)
     url: https://discord.gg/bneHC7QRje
     about: Ask questions or share your theme setup.
@@ -9,9 +12,6 @@ contact_links:
   - name: 📱 N-Zik Android issue tracker
     url: https://github.com/N-Zik-Group/N-Zik/issues/new/choose
     about: Report bugs or suggest features for the Android app outside the Theme Store.
-  - name: 🔒 Security Vulnerability
-    url: https://github.com/N-Zik-Group/N-Zik-Theme-Store/security/advisories/new
-    about: Contact maintainers privately about a security issue.
   - name: 🎨 Submit or update a theme
     url: https://github.com/N-Zik-Group/N-Zik-Theme-Store/blob/main/CONTRIBUTING.md
     about: Read the pull request process for adding, updating or withdrawing a theme.

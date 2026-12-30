@@ -1,1 +1,5 @@
 *.json text eol=lf
+
+# Count the project's own automation scripts in language detection.
+.github/**/*.py linguist-vendored=false
+.github/**/*.cjs linguist-vendored=false
